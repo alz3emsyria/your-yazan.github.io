@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اYAZAN MOHAMMAD (ورقة ثالثة تمريض) </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f3f4f6;
+            direction: rtl;
+            text-align: right;
+        }
+        .container {
+            max-width: 900px;
+        }
+        .question-card {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .option {
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s;
+        }
+        .option.correct {
+            background-color: #d1fae5;
+            border-color: #34d399;
+        }
+        .option.incorrect {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+        }
+        .option:hover:not(.correct):not(.incorrect) {
+            background-color: #f9fafb;
+            border-color: #d1d5db;
+        }
+        .disabled-options .option {
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="p-8">
+    <div class="container mx-auto">
+        <div class="question-card">
+            <h1 class="text-4xl font-bold mb-6 text-center text-gray-800">YAZAN MOHAMMAD (ورقة ثالثة تمريض) </h1>
+            <div id="quiz-container">
+                <div id="question-area">
+                    <!-- Questions will be rendered here -->
+                </div>
+                <div id="feedback-area" class="mt-8 hidden">
+                    <!-- Feedback and explanation will be shown here -->
+                </div>
+                <div class="flex justify-between mt-8">
+                    <button id="submit-btn" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-700 transition duration-200 shadow-lg">
+                        إجابة
+                    </button>
+                    <button id="next-btn" class="bg-gray-400 text-white font-bold py-3 px-6 rounded-xl hover:bg-gray-500 transition duration-200 shadow-lg hidden">
+                        السؤال التالي
+                    </button>
+                </div>
+                <div id="result-message" class="mt-8 text-center text-xl font-bold"></div>
+            </div>
+            <div id="finished-screen" class="hidden text-center">
+                <h2 class="text-3xl font-bold text-green-700 mb-4">الامتحان انتهى!</h2>
+                <p id="score-text" class="text-2xl font-semibold text-gray-800 mb-6"></p>
+                <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-700 transition duration-200 shadow-lg">
+                    إعادة الاختبار
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question_text: "Which is correct about the primary prevention of coronary heart diseases?",
+                options: ["A) Control of preventable risk factors", "B) Promote immunization", "C) Prevent complication", "D) Follow up treatment"],
+                correct_answer: "A",
+                explanation_ar: "الوقاية الأولية من أمراض القلب التاجية تركز على منع حدوث المرض من الأساس، وذلك من خلال السيطرة على عوامل الخطر القابلة للمنع مثل ارتفاع ضغط الدم، والسكري، وارتفاع الكوليسترول، والتدخين، والسمنة."
+            },
+            {
+                question_text: "Hyperthyroidism leads to:",
+                options: ["A) Exophthalmic", "B) Cretinism", "C) Myxedema", "D) Endemic goiter"],
+                correct_answer: "A",
+                explanation_ar: "فرط نشاط الغدة الدرقية (Hyperthyroidism) يؤدي إلى مجموعة من الأعراض، أبرزها جحوظ العينين (Exophthalmic) الناتج عن زيادة حجم الأنسجة خلف كرة العين."
+            },
+            {
+                question_text: "When a client has a chest drainage system in place, where should the system be placed?",
+                options: ["A) Above the client's head", "B) At the client's shoulders", "C) At the level of the chest", "D) Below the level of the chest"],
+                correct_answer: "D",
+                explanation_ar: "يجب أن يكون نظام تصريف الصدر (Chest drainage system) دائمًا أسفل مستوى صدر المريض. هذا يضمن عمل الجاذبية في تصريف السائل أو الهواء من الفراغ الجنبي، ويمنع أي ارتداد للسائل مرة أخرى إلى الصدر."
+            },
+            {
+                question_text: "Which of the following definitions best describes gastritis?",
+                options: ["A) Erosion of the gastric mucosa", "B) Inflammation of diverticulum", "C) Inflammation of the gastric mucosa", "D) Reflux of stomach acid into the esophagus"],
+                correct_answer: "C",
+                explanation_ar: "التهاب المعدة (Gastritis) هو التهاب في بطانة المعدة (Gastric mucosa)، والذي قد يكون ناتجًا عن عدة عوامل مثل العدوى، أو استخدام بعض الأدوية، أو الإفراط في تناول الكحول."
+            },
+            {
+                question_text: "A patient is admitted to the unit with an order for seizure precautions. Which action is most appropriate?",
+                options: ["A) Serve the client's food in paper and plastic containers", "B) Maintain the client's bed in the lowest position", "C) Move the client to a room closer to the nurses' station", "D) Ensure that soft limb restraints are applied"],
+                correct_answer: "B",
+                explanation_ar: "الإجراء الأنسب في حالة احتياطات النوبة (seizure precautions) هو الحفاظ على سرير المريض في أدنى وضع ممكن. هذا يقلل من خطر الإصابة في حال سقوط المريض من السرير أثناء النوبة."
+            },
+            {
+                question_text: "The nurse considers tetany (muscle tightening) the most characteristic sign of:",
+                options: ["A) Hyponatremia", "B) Hypokalemia", "C) Hypocalcemia", "D) Hypovolemia"],
+                correct_answer: "C",
+                explanation_ar: "التكزز (Tetany) هو العلامة الأكثر شيوعًا لنقص الكالسيوم في الدم (Hypocalcemia)، حيث يؤدي انخفاض مستويات الكالسيوم إلى زيادة استثارة الأعصاب والعضلات، مما يسبب التشنجات والتقلصات العضلية."
+            },
+            {
+                question_text: "Which of the following is an essential nursing action before administering nitroglycerin for angina?",
+                options: ["A) Assess the patient's bowel sounds", "B) Perform a neurological assessment", "C) Assess blood pressure", "D) Check the patient's respiratory rate"],
+                correct_answer: "C",
+                explanation_ar: "قبل إعطاء النتروجليسرين، يجب على الممرضة قياس ضغط الدم (blood pressure) للمريض. النتروجليسرين هو موسع للأوعية الدموية يمكن أن يسبب انخفاضًا حادًا في ضغط الدم، لذا من الضروري التأكد من أن ضغط المريض ليس منخفضًا جدًا قبل إعطائه."
+            },
+            {
+                question_text: "What is the primary goal of nursing interventions for a patient experiencing angina?",
+                options: ["A) Increase physical activity levels", "B) Relieve chest pain and improve oxygen supply to the heart", "C) Lower blood sugar levels", "D) Prevent gastrointestinal discomfort"],
+                correct_answer: "B",
+                explanation_ar: "الهدف الأساسي من التدخلات التمريضية لمريض الذبحة الصدرية هو تخفيف ألم الصدر وتحسين وصول الأكسجين إلى عضلة القلب، مما يقلل من الإجهاد على القلب ويخفف الأعراض."
+            },
+            {
+                question_text: "A nurse is providing oxygen therapy to a client using a face mask. What is an important nursing consideration for this client?",
+                options: ["A) Encourage the client to remove the mask during meals", "B) Assess the client for skin breakdown around the mask", "C) Check the client's oxygen saturation every 4 hours", "D) Keep the patient in supine position"],
+                correct_answer: "B",
+                explanation_ar: "عند استخدام قناع الأكسجين لفترات طويلة، من الضروري تقييم المريض بشكل دوري بحثًا عن أي تهيج أو تآكل في الجلد حول حواف القناع، خاصةً عند الأنف والأذنين."
+            },
+            {
+                question_text: "What is a safety measure to prevent poisoning?",
+                options: ["A) Use unlocked cabinet for cleaning agents", "B) Use empty containers of cleaning agents to store different substances", "C) Take medication in front of children", "D) Keep cleaning agents away from children's reach"],
+                correct_answer: "D",
+                explanation_ar: "أبسط وأهم إجراء للسلامة لمنع التسمم هو حفظ مواد التنظيف والمواد الكيميائية الأخرى بعيدًا عن متناول الأطفال، ويفضل في خزانة مغلقة ومؤمنة."
+            },
+            {
+                question_text: "A nurse performs an assessment on a client with type 2 diabetes mellitus. Vital signs: respiration 20 breaths/minute, temperature 40.0°C pulse 100 beats/minute, fasting blood glucose 99 mg/dL Which finding should be the priority concern?",
+                options: ["A) Respiration", "B) Pulse", "C) Temperature", "D) Glucose level"],
+                correct_answer: "C",
+                explanation_ar: "ارتفاع درجة الحرارة (40.0°C) هو أكثر ما يثير القلق لأنه قد يشير إلى وجود عدوى، والتي يمكن أن تسبب مضاعفات خطيرة لدى مرضى السكري."
+            },
+            {
+                question_text: "Which one of the following medication administration routes has the most rapid effect?",
+                options: ["A) Oral", "B) Intradermal", "C) Intravenous", "D) Subcutaneous"],
+                correct_answer: "C",
+                explanation_ar: "الطريق الوريدي (Intravenous) هو الأسرع في إعطاء الدواء لأنه يتم إدخاله مباشرة في مجرى الدم، مما يضمن وصوله الفوري إلى الأنسجة المستهدفة."
+            },
+            {
+                question_text: "A wound that is caused by a sharp instrument, open and painful, is called:",
+                options: ["A) Puncturing", "B) Pressure", "C) Laceration", "D) Incision"],
+                correct_answer: "D",
+                explanation_ar: "الجرح الذي يسببه أداة حادة، ويكون مفتوحًا ومؤلمًا، يسمى شقًا (Incision)."
+            },
+            {
+                question_text: "A nursing diagnosis is:",
+                options: ["A) A clinical judgment about individual/family", "B) A patient-centred statement guides interventions by nurses", "C) A statement about the patient's responses to actual and potential health problems", "D) Derived from medical diagnosis"],
+                correct_answer: "C",
+                explanation_ar: "التشخيص التمريضي (Nursing diagnosis) هو حكم سريري حول استجابات المريض للمشكلات الصحية الفعلية أو المحتملة، ويوجه خطة الرعاية التمريضية."
+            },
+            {
+                question_text: "Which of the following is NOT a correct action when taking radial pulse?",
+                options: ["A) Put the palms downward", "B) Use the thumb to palpate the artery", "C) Use two or three fingers to palpate the pulse at the inner wrist", "D) Assess the pulse rate, rhythm, volume, and bilateral quality"],
+                correct_answer: "B",
+                explanation_ar: "استخدام الإبهام لتحسس النبض ليس صحيحًا، حيث أن الإبهام له نبضه الخاص، مما قد يؤدي إلى قراءات غير دقيقة."
+            },
+            {
+                question_text: "Which of the following situations is an indication for taking oral temperature?",
+                options: ["A) Children under 6 years", "B) Conscious patient", "C) Patients receiving oxygen through a mask", "D) Patients with fractured jaw"],
+                correct_answer: "B",
+                explanation_ar: "قياس درجة الحرارة عن طريق الفم هو الأنسب للمرضى الواعين (Conscious patient) القادرين على التعاون والحفاظ على الميزان تحت اللسان."
+            },
+            {
+                question_text: "The pulse rate of 130 beats/min for a 35-year-old woman is considered:",
+                options: ["A) Bradycardia", "B) Hypotension", "C) Tachycardia", "D) Orthopnea"],
+                correct_answer: "C",
+                explanation_ar: "النبض الذي يزيد عن 100 نبضة في الدقيقة يسمى تسرع القلب (Tachycardia)."
+            },
+            {
+                question_text: "All of these are advantages of early ambulation to a postoperative patient, except:",
+                options: ["A) Promotes ventilation", "B) Enhances wound healing", "C) Prevents DVT", "D) Increases anxiety and pain"],
+                correct_answer: "D",
+                explanation_ar: "المشي المبكر بعد العملية يقلل من القلق والألم، لذا فإن 'يزيد القلق والألم' (Increases anxiety and pain) ليس من فوائده."
+            },
+            {
+                question_text: "In which patient may pulse oximetry not be a reliable indicator of oxygen saturation?",
+                options: ["A) Patient with a fever", "B) Patient in hypovolemic shock", "C) Patient who is anesthetized", "D) Patient receiving oxygen therapy"],
+                correct_answer: "B",
+                explanation_ar: "لا يُعد مقياس التأكسج النبضي (Pulse Oximetry) موثوقًا للمرضى الذين يعانون من صدمة نقص حجم الدم (Hypovolemic shock) لأن انخفاض تدفق الدم إلى الأطراف يؤثر على دقة القراءة."
+            },
+            {
+                question_text: "Which of the following observations by the nurse indicates an effective action of digoxin?",
+                options: ["A) Decreased urinary output", "B) Increased respiratory rate", "C) Decreased heart rate", "D) Weight loss"],
+                correct_answer: "C",
+                explanation_ar: "الديجوكسين هو دواء للقلب يعمل على تقوية الانقباضات القلبية وإبطاء معدل ضربات القلب. لذلك، فإن ملاحظة انخفاض معدل ضربات القلب تشير إلى فعالية الدواء."
+            },
+            {
+                question_text: "What is the primary goal of nursing interventions for a patient experiencing angina?",
+                options: ["A) Increase physical activity levels", "B) Relieve chest pain and improve oxygen supply to the heart", "C) Lower blood sugar levels", "D) Prevent gastrointestinal discomfort"],
+                correct_answer: "B",
+                explanation_ar: "الهدف الأساسي من التدخلات التمريضية هو تخفيف ألم الصدر وتحسين إمداد الأكسجين إلى القلب."
+            },
+            {
+                question_text: "Which position should a nurse encourage a patient with angina to adopt during chest pain?",
+                options: ["A) High Fowler's position", "B) Supine position", "C) Trendelenburg position", "D) Prone position"],
+                correct_answer: "A",
+                explanation_ar: "وضعية فاولر العالية (High Fowler's position) تساعد على تخفيف الضغط على الرئتين والقلب، مما يسهل التنفس ويقلل من الألم."
+            },
+            {
+                question_text: "What diagnostic test should a nurse anticipate for a patient presenting with angina?",
+                options: ["A) Electrocardiogram (ECG)", "B) Complete blood count (CBC)", "C) Chest X-ray", "D) Pulmonary function test"],
+                correct_answer: "A",
+                explanation_ar: "تخطيط القلب الكهربائي (ECG) هو الاختبار التشخيصي الأكثر شيوعًا وضرورة لتحديد ما إذا كان هناك نقص في الأكسجين لعضلة القلب، والذي يميز الذبحة الصدرية."
+            },
+            {
+                question_text: "A patient with angina reports that their chest pain persists after taking nitroglycerin. What should the nurse do next?",
+                options: ["A) Reassure the patient and monitor their pain", "B) Administer another dose of nitroglycerin after 5 minutes, up to 3 doses", "C) Delay further interventions and encourage the patient to sleep", "D) Withhold further medication and notify the physician"],
+                correct_answer: "B",
+                explanation_ar: "إذا استمر ألم الصدر بعد الجرعة الأولى من النتروجليسرين، يجب إعطاء جرعة ثانية بعد 5 دقائق، ويمكن تكرار ذلك حتى 3 جرعات قبل طلب المساعدة الطبية الفورية."
+            },
+            {
+                question_text: "A nurse is evaluating a client with left-sided heart failure. Which finding should the nurse expect to assess?",
+                options: ["A) Dyspnea", "B) Ascites", "C) Hepatomegaly", "D) Jugular vein distention"],
+                correct_answer: "A",
+                explanation_ar: "فشل القلب الأيسر يؤدي إلى احتقان في الرئتين، مما يسبب ضيقًا في التنفس (Dyspnea) كعلامة رئيسية."
+            },
+            {
+                question_text: "A client reports substernal chest pain. Test results show ECG changes and elevated cardiac troponin. What should be the focus of nursing care?",
+                options: ["A) Improving myocardial oxygenation and reducing cardiac workload", "B) Reducing anxiety", "C) Eliminating noises in the department", "D) Increasing fluid intake"],
+                correct_answer: "A",
+                explanation_ar: "تشير هذه العلامات إلى احتشاء عضلة القلب (Myocardial Infarction)، لذا فإن أولوية الرعاية التمريضية هي تحسين الأكسجة للقلب وتقليل الإجهاد عليه."
+            },
+            {
+                question_text: "An elevation in which of the following enzymes is indicative of pancreatitis?",
+                options: ["A) Alkaline phosphatase", "B) Acid phosphatase", "C) Creatine phosphokinase", "D) Amylase"],
+                correct_answer: "D",
+                explanation_ar: "ارتفاع إنزيم الأميليز (Amylase) هو مؤشر شائع ومهم لالتهاب البنكرياس (Pancreatitis)."
+            },
+            {
+                question_text: "The health condition that is an occlusion of a coronary artery due to atherosclerosis or embolus resulting in necrosis of the myocardium is:",
+                options: ["A) Angina", "B) Myocarditis", "C) Pericarditis", "D) Myocardial infarction"],
+                correct_answer: "D",
+                explanation_ar: "احتشاء عضلة القلب (Myocardial infarction) هو انسداد في الشريان التاجي يؤدي إلى موت جزء من عضلة القلب بسبب نقص الأكسجين."
+            },
+            {
+                question_text: "Which assessment would be the most accurate way for the nurse to evaluate patient fluid balance?",
+                options: ["A) Skin turgor", "B) Presence of edema", "C) Color of urine", "D) Daily weight"],
+                correct_answer: "D",
+                explanation_ar: "قياس الوزن اليومي هو الطريقة الأكثر دقة لتقييم توازن السوائل في جسم المريض، حيث أن التغيرات في الوزن تعكس بشكل مباشر احتباس السوائل أو فقدانها."
+            },
+            {
+                question_text: "The safety measures for an 11-year-old child is:",
+                options: ["A) Teach child to use fireworks", "B) Teach them about traffic and safety rules", "C) Drive education", "D) Teach them to play with anyone"],
+                correct_answer: "B",
+                explanation_ar: "تعليم الطفل قواعد المرور والسلامة هو أهم إجراء وقائي لهذا العمر، حيث يزداد استقلالهم ويصبحون أكثر عرضة لحوادث الطرق."
+            },
+            {
+                question_text: "An employee health nurse teaches a body mechanics class. While demonstrating proper lifting techniques, the nurse says:",
+                options: ["A) Put the object to be lifted 12 inches from your feet", "B) Lift no more than 50% of your body weight plus 5 kilograms", "C) Lift with the large muscles of the legs, abdomen, and arms", "D) Lift with flexed knees and hyperextended back"],
+                correct_answer: "C",
+                explanation_ar: "استخدام عضلات الجسم الكبيرة يقلل من خطر إصابات الظهر أثناء رفع الأشياء الثقيلة."
+            },
+            {
+                question_text: "Client who describes his pain 9 or 10 on numeric pain scale (0-10) is classified as having which of the following:",
+                options: ["A) Mild pain", "B) Mild to moderate pain", "C) Moderate to severe pain", "D) Very severe pain"],
+                correct_answer: "D",
+                explanation_ar: "تُصنف الألم كألم شديد جداً (Very severe pain) على مقياس الألم العددي من 0 إلى 10، عندما يكون في مستوى 9 أو 10."
+            },
+            {
+                question_text: "The nurse is preparing a bed to receive a post-operative patient. Which action is the most important?",
+                options: ["A) Place the patient's name on the bed", "B) Position the call bell in reach", "C) Put the pillow on the head of the bed", "D) Ensure the bed wheels are locked"],
+                correct_answer: "D",
+                explanation_ar: "التأكد من أن عجلات السرير مغلقة هو أهم إجراء لسلامة المريض بعد العملية، لمنع أي حركات غير متوقعة للسرير وتجنب السقوط."
+            },
+            {
+                question_text: "When giving a bed bath, a nurse begins by washing patient:",
+                options: ["A) Face", "B) Feet", "C) Anus", "D) Chest"],
+                correct_answer: "A",
+                explanation_ar: "يجب أن تبدأ الممرضة بغسل وجه المريض أولاً لأنه أنظف جزء من الجسم، مع الانتقال من المناطق النظيفة إلى المناطق الأكثر تلوثًا لمنع انتقال العدوى."
+            },
+            {
+                question_text: "Oxygen administered by nasal cannula should be regulated to delivery:",
+                options: ["A) 8-10 L/min", "B) 3-5 L/min", "C) 10-12 L/min", "D) 5-7 L/min"],
+                correct_answer: "B",
+                explanation_ar: "التدفق المعتاد للأكسجين عن طريق القنية الأنفية للبالغين هو 3-5 لتر/دقيقة، وهو يوفر تركيزًا مناسبًا من الأكسجين دون التسبب في تهيج."
+            },
+            {
+                question_text: "Total response to the emotional experience related to loss, manifested in feelings, and behaviors associated with overwhelming distress:",
+                options: ["A) Anger", "B) Depression", "C) Grief", "D) Denial"],
+                correct_answer: "C",
+                explanation_ar: "الحزن (Grief) هو الاستجابة الكاملة للخسارة عاطفيًا وسلوكيًا، ويشمل مشاعر وأحاسيس مرتبطة بالضيق الشديد."
+            },
+            {
+                question_text: "The nurse in charge is assessing a patient's abdomen. Which examination should be performed first?",
+                options: ["A) Inspection", "B) Percussion", "C) Palpation", "D) Auscultation"],
+                correct_answer: "A",
+                explanation_ar: "الفحص البصري (Inspection) هو الخطوة الأولى قبل أي لمس أو طرق للبطن، لمنع تغيير أصوات الأمعاء أو التسبب في انزعاج المريض."
+            },
+            {
+                question_text: "The best route of medication administration pre-operative is:",
+                options: ["A) Oral", "B) Sublingual", "C) Intravenous", "D) Buccal"],
+                correct_answer: "C",
+                explanation_ar: "الطريق الوريدي هو الأفضل قبل العملية، لأن المريض عادة يكون 'NPO' (لا شيء عن طريق الفم)، كما أن الدواء الوريدي يضمن تأثيرًا سريعًا ومباشرًا."
+            },
+            {
+                question_text: "Determine the contraindication for using the oral medication route:",
+                options: ["A) Unconscious client", "B) Conscious client", "C) Client has normal gastrointestinal motility", "D) Adult client with back pain"],
+                correct_answer: "A",
+                explanation_ar: "المريض الغائب عن الوعي (Unconscious client) لا يستطيع ابتلاع الدواء بأمان، مما يزيد من خطر الاختناق أو الشفط."
+            },
+            {
+                question_text: "The nurse providing education to a client who is newly diagnosed with diabetes mellitus, all of the following should the nurse emphasize, except?",
+                options: ["A) Don't walk barefoot", "B) Use a heating pad to keep feet warm", "C) Wear proper fitting shoes", "D) Inspect feet daily"],
+                correct_answer: "B",
+                explanation_ar: "لا يجب على المريض بالسكري استخدام وسادة التدفئة (heating pad) على قدميه، لأن الاعتلال العصبي السكري قد يقلل الإحساس بالحرارة، مما قد يؤدي إلى حروق دون أن يشعر بها."
+            },
+            {
+                question_text: "A client is suspected of having hepatitis. Which diagnostic test result will assist in confirming this diagnosis?",
+                options: ["A) elevated Hb level", "B) elevated serum bilirubin level", "C) elevated BUN level", "D) decreased erythrocyte sedimentation rate"],
+                correct_answer: "B",
+                explanation_ar: "ارتفاع مستوى البيليروبين في الدم (elevated serum bilirubin) هو مؤشر رئيسي على تلف الكبد، والذي يعد سمة مميزة لالتهاب الكبد (Hepatitis)."
+            },
+            {
+                question_text: "The blood test which does NOT require fasting and shows your average blood sugar level for the past 2 to 3 months is?",
+                options: ["A) Fasting blood sugar", "B) Random blood sugar", "C) Glucose tolerance test", "D) Glycosylated hemoglobin (HbA1c)"],
+                correct_answer: "D",
+                explanation_ar: "اختبار الهيموجلوبين السكري (HbA1c) لا يتطلب الصيام ويعطي متوسط مستوى السكر في الدم خلال 2-3 أشهر الماضية، مما يجعله أداة ممتازة لمراقبة السكري على المدى الطويل."
+            },
+            {
+                question_text: "Which food choices indicate the client with chronic renal failure understands the nurse's health education?",
+                options: ["A) high sodium diet", "B) high protein diet", "C) high carbohydrate diet", "D) low-protein and low-sodium diet"],
+                correct_answer: "D",
+                explanation_ar: "المرضى الذين يعانون من الفشل الكلوي المزمن يجب أن يتبعوا نظامًا غذائيًا منخفض البروتين والصوديوم، للمساعدة في تقليل الإجهاد على الكلى وتقليل احتباس السوائل."
+            },
+            {
+                question_text: "Which of the following symptoms indicates the presence of active duodenal ulcer?",
+                options: ["A) weight loss", "B) vomiting with blood", "C) pain relieved by food intake", "D) pain radiating down the right arm"],
+                correct_answer: "C",
+                explanation_ar: "عادة ما يتم تخفيف الألم الناتج عن قرحة الاثني عشر (duodenal ulcer) بتناول الطعام، حيث يقوم الطعام بتغطية القرحة مؤقتًا وتخفيف الحموضة."
+            },
+            {
+                question_text: "The most common complication following the diagnosis of deep vein thrombosis (DVT) is?",
+                options: ["A) pneumonia", "B) pulmonary edema", "C) pulmonary embolism", "D) myocardial infarction"],
+                correct_answer: "C",
+                explanation_ar: "الانسداد الرئوي (Pulmonary embolism) هو أخطر وأكثر المضاعفات شيوعًا لتجلط الأوردة العميقة (DVT)، حيث تنتقل الجلطة من الساق إلى الرئتين، مما يهدد الحياة."
+            },
+            {
+                question_text: "The most common respiratory disease that is treated by penicillin is?",
+                options: ["A) Viral infection", "B) Influenza", "C) Common cold", "D) Bacterial Pharyngitis"],
+                correct_answer: "D",
+                explanation_ar: "التهاب البلعوم البكتيري (Bacterial Pharyngitis)، خاصةً الناتج عن بكتيريا Streptococcus، يتم علاجه بشكل فعال بالمضادات الحيوية مثل البنسلين."
+            },
+            {
+                question_text: "Wheezing is an abnormal breathing sound and an obvious sign of which disease?",
+                options: ["A) Pleural effusion", "B) Pulmonary edema", "C) Asthma", "D) Atelectasis"],
+                correct_answer: "C",
+                explanation_ar: "الأزيز (Wheezing) هو صوت تنفس غير طبيعي ينتج عن تضيق الشعب الهوائية، وهو علامة مميزة لمرض الربو (Asthma)."
+            },
+            {
+                question_text: "Many enzymes are released into the bloodstream in response to MI (myocardial infarction). Which of the following enzymes is cardio-specific?",
+                options: ["A) SGOT", "B) LDH", "C) Troponin", "D) ALT"],
+                correct_answer: "C",
+                explanation_ar: "التروبونين (Troponin) هو إنزيم محدد لعضلة القلب، ويتم إطلاقه في مجرى الدم عند حدوث تلف في عضلة القلب، مما يجعله مؤشرًا موثوقًا لاحتشاء عضلة القلب."
+            },
+            {
+                question_text: "The nurse prepares a female client for appendectomy surgery, which instruction should be given in the preoperative period?",
+                options: ["A) To eat any food before the surgery", "B) To take oral medication", "C) To be NPO (nothing by mouth)", "D) To wear her jewelry before surgery"],
+                correct_answer: "C",
+                explanation_ar: "قبل أي عملية جراحية، يجب أن يتبع المريض تعليمات 'NPO' (لا شيء عن طريق الفم)، لتجنب خطر الشفط الرئوي أثناء التخدير."
+            },
+            {
+                question_text: "The most important teaching that a nurse gives to a client with an acute attack of colitis is?",
+                options: ["A) Restrict fluids", "B) Eat only low-fiber food", "C) Eat high-fiber food", "D) Restrict the diet to milk only"],
+                correct_answer: "B",
+                explanation_ar: "في حالة النوبة الحادة من التهاب القولون، يجب على المريض تناول أطعمة منخفضة الألياف لتقليل تهيج الأمعاء."
+            },
+            {
+                question_text: "Which of the following is the most effective nursing action to prevent a pulmonary embolism in a bedridden client?",
+                options: ["A) Change position every 4 hours", "B) Administering aspirin as a prophylactic measure", "C) Encouraging deep breathing exercises", "D) Applying an elastic stocking"],
+                correct_answer: "D",
+                explanation_ar: "تطبيق الجوارب الضاغطة المرنة (elastic stockings) هو إجراء فعال لمنع تجلط الدم في الأوردة العميقة، وبالتالي يقلل من خطر الإصابة بالانسداد الرئوي."
+            },
+            {
+                question_text: "All of the following are the primary functions of the kidneys except?",
+                options: ["A) Formation of urine", "B) Control of fluid and electrolytes balance", "C) Production of erythropoietin", "D) Destruction of blood cells"],
+                correct_answer: "D",
+                explanation_ar: "تدمير خلايا الدم لا يعد من الوظائف الأساسية للكلى. وظائفها تشمل تكوين البول، تنظيم السوائل والشوارد، وإنتاج الإريثروبويتين."
+            },
+            {
+                question_text: "The main function of the liver is?",
+                options: ["A) Glucose formation", "B) Storing bile", "C) Absorption of food", "D) Producing insulin"],
+                correct_answer: "A",
+                explanation_ar: "أحد الوظائف الرئيسية للكبد هو تكوين الجلوكوز (glucose formation) من مصادر غير كربوهيدراتية (عملية استحداث الجلوكوز)."
+            },
+            {
+                question_text: "What is the most common cause of glomerulonephritis?",
+                options: ["A) Chronic alcoholism", "B) Urinary tract infection", "C) Streptococcal infection", "D) Diabetes Mellitus"],
+                correct_answer: "C",
+                explanation_ar: "السبب الأكثر شيوعًا لالتهاب كبيبات الكلى (glomerulonephritis) هو العدوى بالبكتيريا العقدية (Streptococcal infection)."
+            },
+            {
+                question_text: "A nursing student is providing care to a client who underwent a thyroidectomy. The client complains of tingling in their fingers and toes and muscle spasms. The nurse suspects that the client is experiencing which of the following?",
+                options: ["A) Hyperthyroidism", "B) Hypocalcemia", "C) Hypokalemia", "D) Hypoglycemia"],
+                correct_answer: "B",
+                explanation_ar: "تنميل الأصابع والقدمين وتشنجات العضلات هي علامات مميزة لنقص الكالسيوم في الدم (Hypocalcemia)، والذي يمكن أن يحدث كأحد مضاعفات استئصال الغدة الدرقية إذا تأثرت الغدة المجاورة للدرقية."
+            },
+            {
+                question_text: "The nurse is preparing to administer insulin to a client. Which of the following is the most important nursing action before administration?",
+                options: ["A) Check the client's blood pressure", "B) Check the client's temperature", "C) Check the client's blood glucose level", "D) Check the client's level of consciousness"],
+                correct_answer: "C",
+                explanation_ar: "قبل إعطاء الأنسولين، من الضروري التحقق من مستوى السكر في دم المريض (blood glucose level) لتحديد الجرعة المناسبة ومنع حدوث نقص سكر الدم."
+            },
+            {
+                question_text: "The most common type of ulcer is?",
+                options: ["A) Peptic ulcer", "B) Gastric ulcer", "C) Duodenal ulcer", "D) Esophageal ulcer"],
+                correct_answer: "C",
+                explanation_ar: "قرحة الاثني عشر (Duodenal ulcer) هي النوع الأكثر شيوعًا من القرح الهضمية."
+            },
+            {
+                question_text: "A patient with peptic ulcer disease complains of epigastric pain and indigestion, which food would be most appropriate for this patient?",
+                options: ["A) Carbonated drinks", "B) Fatty fried foods", "C) Spicy foods", "D) Boiled potatoes"],
+                correct_answer: "D",
+                explanation_ar: "يُنصح مرضى قرحة المعدة بتناول الأطعمة المسلوقة وغير المتبلة مثل البطاطا المسلوقة، حيث أنها لا تهيج بطانة المعدة."
+            },
+            {
+                question_text: "Which of the following is considered a life-threatening complication of chronic gastritis?",
+                options: ["A) Peritonitis", "B) Gastric cancer", "C) Intestinal obstruction", "D) Aortic aneurysm"],
+                correct_answer: "B",
+                explanation_ar: "يُعد سرطان المعدة (Gastric cancer) أحد المضاعفات المهددة للحياة لالتهاب المعدة المزمن."
+            },
+            {
+                question_text: "What is the most accurate indicator of a client's fluid balance?",
+                options: ["A) Skin turgor", "B) Daily weight", "C) Urine output", "D) Blood pressure"],
+                correct_answer: "B",
+                explanation_ar: "الوزن اليومي (daily weight) هو المؤشر الأكثر دقة لتوازن السوائل، لأن أي تغير في الوزن يعكس احتباسًا أو فقدانًا للسوائل."
+            },
+            {
+                question_text: "Which of the following describes the condition of a patient with a respiratory rate below 12 breaths/minute?",
+                options: ["A) Eupnea", "B) Bradypnea", "C) Dyspnea", "D) Apnea"],
+                correct_answer: "B",
+                explanation_ar: "بطء التنفس (Bradypnea) هو حالة يكون فيها معدل التنفس أقل من 12 نفسًا في الدقيقة."
+            },
+            {
+                question_text: "The normal range of adult oral temperature is:",
+                options: ["A) 35-36°C", "B) 36.5-37.5°C", "C) 37.5-38.5°C", "D) 38.5-39.5°C"],
+                correct_answer: "B",
+                explanation_ar: "المعدل الطبيعي لدرجة الحرارة عن طريق الفم لدى البالغين هو 36.5-37.5 درجة مئوية."
+            },
+            {
+                question_text: "The nurse is taking a client's pulse. She counts 65 beats per minute. This rate is considered:",
+                options: ["A) Tachycardia", "B) Bradycardia", "C) Normal", "D) Irregular"],
+                correct_answer: "C",
+                explanation_ar: "معدل النبض الطبيعي لدى البالغين يتراوح بين 60-100 نبضة في الدقيقة، لذا فإن 65 نبضة تعتبر طبيعية."
+            },
+            {
+                question_text: "Which of the following is the most accurate site to take the pulse?",
+                options: ["A) Radial", "B) Brachial", "C) Apical", "D) Femoral"],
+                correct_answer: "C",
+                explanation_ar: "النبض القمي (Apical) هو الأكثر دقة لأنه يقاس مباشرة على القلب، مما يعطي فكرة دقيقة عن معدل ضربات القلب."
+            },
+            {
+                question_text: "What is the normal blood pressure for an adult?",
+                options: ["A) 140/90 mmHg", "B) 120/80 mmHg", "C) 100/60 mmHg", "D) 160/100 mmHg"],
+                correct_answer: "B",
+                explanation_ar: "يُعتبر ضغط الدم الطبيعي للبالغين 120/80 مم زئبق."
+            },
+            {
+                question_text: "A patient with a blood pressure of 140/90 mmHg is classified as:",
+                options: ["A) Hypotension", "B) Normal", "C) Hypertension", "D) Shock"],
+                correct_answer: "C",
+                explanation_ar: "ضغط الدم 140/90 مم زئبق يُصنف على أنه ارتفاع في ضغط الدم (Hypertension)."
+            },
+            {
+                question_text: "A nurse is caring for a patient who is postoperative. All of the following are nursing responsibilities except:",
+                options: ["A) Monitoring vital signs", "B) Encouraging early ambulation", "C) Preventing infection", "D) Limiting fluid intake to prevent edema"],
+                correct_answer: "D",
+                explanation_ar: "لا يُعتبر تقييد تناول السوائل لمنع الوذمة مسؤولية تمريضية أساسية بعد العملية الجراحية، حيث يجب تقييم حالة المريض الفردية. أما مراقبة العلامات الحيوية، وتشجيع الحركة المبكرة، ومنع العدوى فهي مسؤوليات أساسية."
+            },
+            {
+                question_text: "The nurse considers tetany (muscle tightening) the most characteristic sign of:",
+                options: ["A) Hyponatremia", "B) Hypokalemia", "C) Hypocalcemia", "D) Hypovolemia"],
+                correct_answer: "C",
+                explanation_ar: "التكزز (Tetany) هو العلامة الأكثر شيوعًا لنقص الكالسيوم في الدم (Hypocalcemia)، حيث يؤدي انخفاض مستويات الكالسيوم إلى زيادة استثارة الأعصاب والعضلات، مما يسبب التشنجات والتقلصات العضلية."
+            },
+            {
+                question_text: "Which of the following is an essential nursing action before administering nitroglycerin for angina?",
+                options: ["A) Assess the patient's bowel sounds", "B) Perform a neurological assessment", "C) Assess blood pressure", "D) Check the patient's respiratory rate"],
+                correct_answer: "C",
+                explanation_ar: "قبل إعطاء النتروجليسرين، يجب على الممرضة قياس ضغط الدم (blood pressure) للمريض. النتروجليسرين هو موسع للأوعية الدموية يمكن أن يسبب انخفاضًا حادًا في ضغط الدم، لذا من الضروري التأكد من أن ضغط المريض ليس منخفضًا جدًا قبل إعطائه."
+            },
+            {
+                question_text: "What is the primary goal of nursing interventions for a patient experiencing angina?",
+                options: ["A) Increase physical activity levels", "B) Relieve chest pain and improve oxygen supply to the heart", "C) Lower blood sugar levels", "D) Prevent gastrointestinal discomfort"],
+                correct_answer: "B",
+                explanation_ar: "الهدف الأساسي من التدخلات التمريضية لمريض الذبحة الصدرية هو تخفيف ألم الصدر وتحسين وصول الأكسجين إلى عضلة القلب، مما يقلل من الإجهاد على القلب ويخفف الأعراض."
+            },
+            {
+                question_text: "A nurse is providing oxygen therapy to a client using a face mask. What is an important nursing consideration for this client?",
+                options: ["A) Encourage the client to remove the mask during meals", "B) Assess the client for skin breakdown around the mask", "C) Check the client's oxygen saturation every 4 hours", "D) Keep the patient in supine position"],
+                correct_answer: "B",
+                explanation_ar: "عند استخدام قناع الأكسجين لفترات طويلة، من الضروري تقييم المريض بشكل دوري بحثًا عن أي تهيج أو تآكل في الجلد حول حواف القناع، خاصةً عند الأنف والأذنين."
+            },
+            {
+                question_text: "What is a safety measure to prevent poisoning?",
+                options: ["A) Use unlocked cabinet for cleaning agents", "B) Use empty containers of cleaning agents to store different substances", "C) Take medication in front of children", "D) Keep cleaning agents away from children's reach"],
+                correct_answer: "D",
+                explanation_ar: "أبسط وأهم إجراء للسلامة لمنع التسمم هو حفظ مواد التنظيف والمواد الكيميائية الأخرى بعيدًا عن متناول الأطفال، ويفضل في خزانة مغلقة ومؤمنة."
+            },
+            {
+                question_text: "A nurse performs an assessment on a client with type 2 diabetes mellitus. Vital signs: respiration 20 breaths/minute, temperature 40.0°C pulse 100 beats/minute, fasting blood glucose 99 mg/dL Which finding should be the priority concern?",
+                options: ["A) Respiration", "B) Pulse", "C) Temperature", "D) Glucose level"],
+                correct_answer: "C",
+                explanation_ar: "ارتفاع درجة الحرارة (40.0°C) هو أكثر ما يثير القلق لأنه قد يشير إلى وجود عدوى، والتي يمكن أن تسبب مضاعفات خطيرة لدى مرضى السكري."
+            },
+            {
+                question_text: "Which one of the following medication administration routes has the most rapid effect?",
+                options: ["A) Oral", "B) Intradermal", "C) Intravenous", "D) Subcutaneous"],
+                correct_answer: "C",
+                explanation_ar: "الطريق الوريدي (Intravenous) هو الأسرع في إعطاء الدواء لأنه يتم إدخاله مباشرة في مجرى الدم، مما يضمن وصوله الفوري إلى الأنسجة المستهدفة."
+            },
+            {
+                question_text: "A wound that is caused by a sharp instrument, open and painful, is called:",
+                options: ["A) Puncturing", "B) Pressure", "C) Laceration", "D) Incision"],
+                correct_answer: "D",
+                explanation_ar: "الجرح الذي يسببه أداة حادة، ويكون مفتوحًا ومؤلمًا، يسمى شقًا (Incision)."
+            },
+            {
+                question_text: "A nursing diagnosis is:",
+                options: ["A) A clinical judgment about individual/family", "B) A patient-centred statement guides interventions by nurses", "C) A statement about the patient's responses to actual and potential health problems", "D) Derived from medical diagnosis"],
+                correct_answer: "C",
+                explanation_ar: "التشخيص التمريضي (Nursing diagnosis) هو حكم سريري حول استجابات المريض للمشكلات الصحية الفعلية أو المحتملة، ويوجه خطة الرعاية التمريضية."
+            },
+            {
+                question_text: "Which of the following is NOT a correct action when taking radial pulse?",
+                options: ["A) Put the palms downward", "B) Use the thumb to palpate the artery", "C) Use two or three fingers to palpate the pulse at the inner wrist", "D) Assess the pulse rate, rhythm, volume, and bilateral quality"],
+                correct_answer: "B",
+                explanation_ar: "استخدام الإبهام لتحسس النبض ليس صحيحًا، حيث أن الإبهام له نبضه الخاص، مما قد يؤدي إلى قراءات غير دقيقة."
+            },
+            {
+                question_text: "Which of the following situations is an indication for taking oral temperature?",
+                options: ["A) Children under 6 years", "B) Conscious patient", "C) Patients receiving oxygen through a mask", "D) Patients with fractured jaw"],
+                correct_answer: "B",
+                explanation_ar: "قياس درجة الحرارة عن طريق الفم هو الأنسب للمرضى الواعين (Conscious patient) القادرين على التعاون والحفاظ على الميزان تحت اللسان."
+            },
+            {
+                question_text: "The pulse rate of 130 beats/min for a 35-year-old woman is considered:",
+                options: ["A) Bradycardia", "B) Hypotension", "C) Tachycardia", "D) Orthopnea"],
+                correct_answer: "C",
+                explanation_ar: "النبض الذي يزيد عن 100 نبضة في الدقيقة يسمى تسرع القلب (Tachycardia)."
+            },
+            {
+                question_text: "All of these are advantages of early ambulation to a postoperative patient, except:",
+                options: ["A) Promotes ventilation", "B) Enhances wound healing", "C) Prevents DVT", "D) Increases anxiety and pain"],
+                correct_answer: "D",
+                explanation_ar: "المشي المبكر بعد العملية يقلل من القلق والألم، لذا فإن 'يزيد القلق والألم' (Increases anxiety and pain) ليس من فوائده."
+            },
+            {
+                question_text: "In which patient may pulse oximetry not be a reliable indicator of oxygen saturation?",
+                options: ["A) Patient with a fever", "B) Patient in hypovolemic shock", "C) Patient who is anesthetized", "D) Patient receiving oxygen therapy"],
+                correct_answer: "B",
+                explanation_ar: "لا يُعد مقياس التأكسج النبضي (Pulse Oximetry) موثوقًا للمرضى الذين يعانون من صدمة نقص حجم الدم (Hypovolemic shock) لأن انخفاض تدفق الدم إلى الأطراف يؤثر على دقة القراءة."
+            },
+            {
+                question_text: "Which of the following observations by the nurse indicates an effective action of digoxin?",
+                options: ["A) Decreased urinary output", "B) Increased respiratory rate", "C) Decreased heart rate", "D) Weight loss"],
+                correct_answer: "C",
+                explanation_ar: "الديجوكسين هو دواء للقلب يعمل على تقوية الانقباضات القلبية وإبطاء معدل ضربات القلب. لذلك، فإن ملاحظة انخفاض معدل ضربات القلب تشير إلى فعالية الدواء."
+            },
+            {
+                question_text: "What is the primary goal of nursing interventions for a patient experiencing angina?",
+                options: ["A) Increase physical activity levels", "B) Relieve chest pain and improve oxygen supply to the heart", "C) Lower blood sugar levels", "D) Prevent gastrointestinal discomfort"],
+                correct_answer: "B",
+                explanation_ar: "الهدف الأساسي من التدخلات التمريضية هو تخفيف ألم الصدر وتحسين إمداد الأكسجين إلى القلب."
+            },
+            {
+                question_text: "Which position should a nurse encourage a patient with angina to adopt during chest pain?",
+                options: ["A) High Fowler's position", "B) Supine position", "C) Trendelenburg position", "D) Prone position"],
+                correct_answer: "A",
+                explanation_ar: "وضعية فاولر العالية (High Fowler's position) تساعد على تخفيف الضغط على الرئتين والقلب، مما يسهل التنفس ويقلل من الألم."
+            },
+            {
+                question_text: "What diagnostic test should a nurse anticipate for a patient presenting with angina?",
+                options: ["A) Electrocardiogram (ECG)", "B) Complete blood count (CBC)", "C) Chest X-ray", "D) Pulmonary function test"],
+                correct_answer: "A",
+                explanation_ar: "تخطيط القلب الكهربائي (ECG) هو الاختبار التشخيصي الأكثر شيوعًا وضرورة لتحديد ما إذا كان هناك نقص في الأكسجين لعضلة القلب، والذي يميز الذبحة الصدرية."
+            },
+            {
+                question_text: "A patient with angina reports that their chest pain persists after taking nitroglycerin. What should the nurse do next?",
+                options: ["A) Reassure the patient and monitor their pain", "B) Administer another dose of nitroglycerin after 5 minutes, up to 3 doses", "C) Delay further interventions and encourage the patient to sleep", "D) Withhold further medication and notify the physician"],
+                correct_answer: "B",
+                explanation_ar: "إذا استمر ألم الصدر بعد الجرعة الأولى من النتروجليسرين، يجب إعطاء جرعة ثانية بعد 5 دقائق، ويمكن تكرار ذلك حتى 3 جرعات قبل طلب المساعدة الطبية الفورية."
+            },
+            {
+                question_text: "A nurse is evaluating a client with left-sided heart failure. Which finding should the nurse expect to assess?",
+                options: ["A) Dyspnea", "B) Ascites", "C) Hepatomegaly", "D) Jugular vein distention"],
+                correct_answer: "A",
+                explanation_ar: "فشل القلب الأيسر يؤدي إلى احتقان في الرئتين، مما يسبب ضيقًا في التنفس (Dyspnea) كعلامة رئيسية."
+            },
+            {
+                question_text: "A client reports substernal chest pain. Test results show ECG changes and elevated cardiac troponin. What should be the focus of nursing care?",
+                options: ["A) Improving myocardial oxygenation and reducing cardiac workload", "B) Reducing anxiety", "C) Eliminating noises in the department", "D) Increasing fluid intake"],
+                correct_answer: "A",
+                explanation_ar: "تشير هذه العلامات إلى احتشاء عضلة القلب (Myocardial Infarction)، لذا فإن أولوية الرعاية التمريضية هي تحسين الأكسجة للقلب وتقليل الإجهاد عليه."
+            },
+            {
+                question_text: "An elevation in which of the following enzymes is indicative of pancreatitis?",
+                options: ["A) Alkaline phosphatase", "B) Acid phosphatase", "C) Creatine phosphokinase", "D) Amylase"],
+                correct_answer: "D",
+                explanation_ar: "ارتفاع إنزيم الأميليز (Amylase) هو مؤشر شائع ومهم لالتهاب البنكرياس (Pancreatitis)."
+            },
+            {
+                question_text: "The health condition that is an occlusion of a coronary artery due to atherosclerosis or embolus resulting in necrosis of the myocardium is:",
+                options: ["A) Angina", "B) Myocarditis", "C) Pericarditis", "D) Myocardial infarction"],
+                correct_answer: "D",
+                explanation_ar: "احتشاء عضلة القلب (Myocardial infarction) هو انسداد في الشريان التاجي يؤدي إلى موت جزء من عضلة القلب بسبب نقص الأكسجين."
+            },
+            {
+                question_text: "Which assessment would be the most accurate way for the nurse to evaluate patient fluid balance?",
+                options: ["A) Skin turgor", "B) Presence of edema", "C) Color of urine", "D) Daily weight"],
+                correct_answer: "D",
+                explanation_ar: "قياس الوزن اليومي هو الطريقة الأكثر دقة لتقييم توازن السوائل في جسم المريض، حيث أن التغيرات في الوزن تعكس بشكل مباشر احتباس السوائل أو فقدانها."
+            },
+            {
+                question_text: "The safety measures for an 11-year-old child is:",
+                options: ["A) Teach child to use fireworks", "B) Teach them about traffic and safety rules", "C) Drive education", "D) Teach them to play with anyone"],
+                correct_answer: "B",
+                explanation_ar: "تعليم الطفل قواعد المرور والسلامة هو أهم إجراء وقائي لهذا العمر، حيث يزداد استقلالهم ويصبحون أكثر عرضة لحوادث الطرق."
+            },
+            {
+                question_text: "An employee health nurse teaches a body mechanics class. While demonstrating proper lifting techniques, the nurse says:",
+                options: ["A) Put the object to be lifted 12 inches from your feet", "B) Lift no more than 50% of your body weight plus 5 kilograms", "C) Lift with the large muscles of the legs, abdomen, and arms", "D) Lift with flexed knees and hyperextended back"],
+                correct_answer: "C",
+                explanation_ar: "استخدام عضلات الجسم الكبيرة يقلل من خطر إصابات الظهر أثناء رفع الأشياء الثقيلة."
+            },
+            {
+                question_text: "Client who describes his pain 9 or 10 on numeric pain scale (0-10) is classified as having which of the following:",
+                options: ["A) Mild pain", "B) Mild to moderate pain", "C) Moderate to severe pain", "D) Very severe pain"],
+                correct_answer: "D",
+                explanation_ar: "تُصنف الألم كألم شديد جداً (Very severe pain) على مقياس الألم العددي من 0 إلى 10، عندما يكون في مستوى 9 أو 10."
+            },
+            {
+                question_text: "The nurse is preparing a bed to receive a post-operative patient. Which action is the most important?",
+                options: ["A) Place the patient's name on the bed", "B) Position the call bell in reach", "C) Put the pillow on the head of the bed", "D) Ensure the bed wheels are locked"],
+                correct_answer: "D",
+                explanation_ar: "التأكد من أن عجلات السرير مغلقة هو أهم إجراء لسلامة المريض بعد العملية، لمنع أي حركات غير متوقعة للسرير وتجنب السقوط."
+            },
+            {
+                question_text: "When giving a bed bath, a nurse begins by washing patient:",
+                options: ["A) Face", "B) Feet", "C) Anus", "D) Chest"],
+                correct_answer: "A",
+                explanation_ar: "يجب أن تبدأ الممرضة بغسل وجه المريض أولاً لأنه أنظف جزء من الجسم، مع الانتقال من المناطق النظيفة إلى المناطق الأكثر تلوثًا لمنع انتقال العدوى."
+            },
+            {
+                question_text: "Oxygen administered by nasal cannula should be regulated to delivery:",
+                options: ["A) 8-10 L/min", "B) 3-5 L/min", "C) 10-12 L/min", "D) 5-7 L/min"],
+                correct_answer: "B",
+                explanation_ar: "التدفق المعتاد للأكسجين عن طريق القنية الأنفية للبالغين هو 3-5 لتر/دقيقة، وهو يوفر تركيزًا مناسبًا من الأكسجين دون التسبب في تهيج."
+            },
+            {
+                question_text: "Total response to the emotional experience related to loss, manifested in feelings, and behaviors associated with overwhelming distress:",
+                options: ["A) Anger", "B) Depression", "C) Grief", "D) Denial"],
+                correct_answer: "C",
+                explanation_ar: "الحزن (Grief) هو الاستجابة الكاملة للخسارة عاطفيًا وسلوكيًا، ويشمل مشاعر وأحاسيس مرتبطة بالضيق الشديد."
+            },
+            {
+                question_text: "The nurse in charge is assessing a patient's abdomen. Which examination should be performed first?",
+                options: ["A) Inspection", "B) Percussion", "C) Palpation", "D) Auscultation"],
+                correct_answer: "A",
+                explanation_ar: "الفحص البصري (Inspection) هو الخطوة الأولى قبل أي لمس أو طرق للبطن، لمنع تغيير أصوات الأمعاء أو التسبب في انزعاج المريض."
+            },
+            {
+                question_text: "The best route of medication administration pre-operative is:",
+                options: ["A) Oral", "B) Sublingual", "C) Intravenous", "D) Buccal"],
+                correct_answer: "C",
+                explanation_ar: "الطريق الوريدي هو الأفضل قبل العملية، لأن المريض عادة يكون 'NPO' (لا شيء عن طريق الفم)، كما أن الدواء الوريدي يضمن تأثيرًا سريعًا ومباشرًا."
+            },
+            {
+                question_text: "Determine the contraindication for using the oral medication route:",
+                options: ["A) Unconscious client", "B) Conscious client", "C) Client has normal gastrointestinal motility", "D) Adult client with back pain"],
+                correct_answer: "A",
+                explanation_ar: "المريض الغائب عن الوعي (Unconscious client) لا يستطيع ابتلاع الدواء بأمان، مما يزيد من خطر الاختناق أو الشفط."
+            },
+            {
+                question_text: "The nurse providing education to a client who is newly diagnosed with diabetes mellitus, all of the following should the nurse emphasize, except?",
+                options: ["A) Don't walk barefoot", "B) Use a heating pad to keep feet warm", "C) Wear proper fitting shoes", "D) Inspect feet daily"],
+                correct_answer: "B",
+                explanation_ar: "لا يجب على المريض بالسكري استخدام وسادة التدفئة (heating pad) على قدميه، لأن الاعتلال العصبي السكري قد يقلل الإحساس بالحرارة، مما قد يؤدي إلى حروق دون أن يشعر بها."
+            },
+            {
+                question_text: "A client is suspected of having hepatitis. Which diagnostic test result will assist in confirming this diagnosis?",
+                options: ["A) elevated Hb level", "B) elevated serum bilirubin level", "C) elevated BUN level", "D) decreased erythrocyte sedimentation rate"],
+                correct_answer: "B",
+                explanation_ar: "ارتفاع مستوى البيليروبين في الدم (elevated serum bilirubin) هو مؤشر رئيسي على تلف الكبد، والذي يعد سمة مميزة لالتهاب الكبد (Hepatitis)."
+            },
+            {
+                question_text: "The blood test which does NOT require fasting and shows your average blood sugar level for the past 2 to 3 months is?",
+                options: ["A) Fasting blood sugar", "B) Random blood sugar", "C) Glucose tolerance test", "D) Glycosylated hemoglobin (HbA1c)"],
+                correct_answer: "D",
+                explanation_ar: "اختبار الهيموجلوبين السكري (HbA1c) لا يتطلب الصيام ويعطي متوسط مستوى السكر في الدم خلال 2-3 أشهر الماضية، مما يجعله أداة ممتازة لمراقبة السكري على المدى الطويل."
+            },
+            {
+                question_text: "Which food choices indicate the client with chronic renal failure understands the nurse's health education?",
+                options: ["A) high sodium diet", "B) high protein diet", "C) high carbohydrate diet", "D) low-protein and low-sodium diet"],
+                correct_answer: "D",
+                explanation_ar: "المرضى الذين يعانون من الفشل الكلوي المزمن يجب أن يتبعوا نظامًا غذائيًا منخفض البروتين والصوديوم، للمساعدة في تقليل الإجهاد على الكلى وتقليل احتباس السوائل."
+            },
+            {
+                question_text: "Which of the following symptoms indicates the presence of active duodenal ulcer?",
+                options: ["A) weight loss", "B) vomiting with blood", "C) pain relieved by food intake", "D) pain radiating down the right arm"],
+                correct_answer: "C",
+                explanation_ar: "عادة ما يتم تخفيف الألم الناتج عن قرحة الاثني عشر (duodenal ulcer) بتناول الطعام، حيث يقوم الطعام بتغطية القرحة مؤقتًا وتخفيف الحموضة."
+            },
+            {
+                question_text: "The most common complication following the diagnosis of deep vein thrombosis (DVT) is?",
+                options: ["A) pneumonia", "B) pulmonary edema", "C) pulmonary embolism", "D) myocardial infarction"],
+                correct_answer: "C",
+                explanation_ar: "الانسداد الرئوي (Pulmonary embolism) هو أخطر وأكثر المضاعفات شيوعًا لتجلط الأوردة العميقة (DVT)، حيث تنتقل الجلطة من الساق إلى الرئتين، مما يهدد الحياة."
+            },
+            {
+                question_text: "The most common respiratory disease that is treated by penicillin is?",
+                options: ["A) Viral infection", "B) Influenza", "C) Common cold", "D) Bacterial Pharyngitis"],
+                correct_answer: "D",
+                explanation_ar: "التهاب البلعوم البكتيري (Bacterial Pharyngitis)، خاصةً الناتج عن بكتيريا Streptococcus، يتم علاجه بشكل فعال بالمضادات الحيوية مثل البنسلين."
+            },
+            {
+                question_text: "Wheezing is an abnormal breathing sound and an obvious sign of which disease?",
+                options: ["A) Pleural effusion", "B) Pulmonary edema", "C) Asthma", "D) Atelectasis"],
+                correct_answer: "C",
+                explanation_ar: "الأزيز (Wheezing) هو صوت تنفس غير طبيعي ينتج عن تضيق الشعب الهوائية، وهو علامة مميزة لمرض الربو (Asthma)."
+            },
+            {
+                question_text: "Many enzymes are released into the bloodstream in response to MI (myocardial infarction). Which of the following enzymes is cardio-specific?",
+                options: ["A) SGOT", "B) LDH", "C) Troponin", "D) ALT"],
+                correct_answer: "C",
+                explanation_ar: "التروبونين (Troponin) هو إنزيم محدد لعضلة القلب، ويتم إطلاقه في مجرى الدم عند حدوث تلف في عضلة القلب، مما يجعله مؤشرًا موثوقًا لاحتشاء عضلة القلب."
+            },
+            {
+                question_text: "The nurse prepares a female client for appendectomy surgery, which instruction should be given in the preoperative period?",
+                options: ["A) To eat any food before the surgery", "B) To take oral medication", "C) To be NPO (nothing by mouth)", "D) To wear her jewelry before surgery"],
+                correct_answer: "C",
+                explanation_ar: "قبل أي عملية جراحية، يجب أن يتبع المريض تعليمات 'NPO' (لا شيء عن طريق الفم)، لتجنب خطر الشفط الرئوي أثناء التخدير."
+            },
+            {
+                question_text: "The most important teaching that a nurse gives to a client with an acute attack of colitis is?",
+                options: ["A) Restrict fluids", "B) Eat only low-fiber food", "C) Eat high-fiber food", "D) Restrict the diet to milk only"],
+                correct_answer: "B",
+                explanation_ar: "في حالة النوبة الحادة من التهاب القولون، يجب على المريض تناول أطعمة منخفضة الألياف لتقليل تهيج الأمعاء."
+            },
+            {
+                question_text: "Which of the following is the most effective nursing action to prevent a pulmonary embolism in a bedridden client?",
+                options: ["A) Change position every 4 hours", "B) Administering aspirin as a prophylactic measure", "C) Encouraging deep breathing exercises", "D) Applying an elastic stocking"],
+                correct_answer: "D",
+                explanation_ar: "تطبيق الجوارب الضاغطة المرنة (elastic stockings) هو إجراء فعال لمنع تجلط الدم في الأوردة العميقة، وبالتالي يقلل من خطر الإصابة بالانسداد الرئوي."
+            },
+            {
+                question_text: "All of the following are the primary functions of the kidneys except?",
+                options: ["A) Formation of urine", "B) Control of fluid and electrolytes balance", "C) Production of erythropoietin", "D) Destruction of blood cells"],
+                correct_answer: "D",
+                explanation_ar: "تدمير خلايا الدم لا يعد من الوظائف الأساسية للكلى. وظائفها تشمل تكوين البول، تنظيم السوائل والشوارد، وإنتاج الإريثروبويتين."
+            },
+            {
+                question_text: "The main function of the liver is?",
+                options: ["A) Glucose formation", "B) Storing bile", "C) Absorption of food", "D) Producing insulin"],
+                correct_answer: "A",
+                explanation_ar: "أحد الوظائف الرئيسية للكبد هو تكوين الجلوكوز (glucose formation) من مصادر غير كربوهيدراتية (عملية استحداث الجلوكوز)."
+            },
+            {
+                question_text: "What is the most common cause of glomerulonephritis?",
+                options: ["A) Chronic alcoholism", "B) Urinary tract infection", "C) Streptococcal infection", "D) Diabetes Mellitus"],
+                correct_answer: "C",
+                explanation_ar: "السبب الأكثر شيوعًا لالتهاب كبيبات الكلى (glomerulonephritis) هو العدوى بالبكتيريا العقدية (Streptococcal infection)."
+            },
+            {
+                question_text: "A nursing student is providing care to a client who underwent a thyroidectomy. The client complains of tingling in their fingers and toes and muscle spasms. The nurse suspects that the client is experiencing which of the following?",
+                options: ["A) Hyperthyroidism", "B) Hypocalcemia", "C) Hypokalemia", "D) Hypoglycemia"],
+                correct_answer: "B",
+                explanation_ar: "تنميل الأصابع والقدمين وتشنجات العضلات هي علامات مميزة لنقص الكالسيوم في الدم (Hypocalcemia)، والذي يمكن أن يحدث كأحد مضاعفات استئصال الغدة الدرقية إذا تأثرت الغدة المجاورة للدرقية."
+            },
+            {
+                question_text: "The nurse is preparing to administer insulin to a client. Which of the following is the most important nursing action before administration?",
+                options: ["A) Check the client's blood pressure", "B) Check the client's temperature", "C) Check the client's blood glucose level", "D) Check the client's level of consciousness"],
+                correct_answer: "C",
+                explanation_ar: "قبل إعطاء الأنسولين، من الضروري التحقق من مستوى السكر في دم المريض (blood glucose level) لتحديد الجرعة المناسبة ومنع حدوث نقص سكر الدم."
+            },
+            {
+                question_text: "The most common type of ulcer is?",
+                options: ["A) Peptic ulcer", "B) Gastric ulcer", "C) Duodenal ulcer", "D) Esophageal ulcer"],
+                correct_answer: "C",
+                explanation_ar: "قرحة الاثني عشر (Duodenal ulcer) هي النوع الأكثر شيوعًا من القرح الهضمية."
+            },
+            {
+                question_text: "A patient with peptic ulcer disease complains of epigastric pain and indigestion, which food would be most appropriate for this patient?",
+                options: ["A) Carbonated drinks", "B) Fatty fried foods", "C) Spicy foods", "D) Boiled potatoes"],
+                correct_answer: "D",
+                explanation_ar: "يُنصح مرضى قرحة المعدة بتناول الأطعمة المسلوقة وغير المتبلة مثل البطاطا المسلوقة، حيث أنها لا تهيج بطانة المعدة."
+            },
+            {
+                question_text: "Which of the following is considered a life-threatening complication of chronic gastritis?",
+                options: ["A) Peritonitis", "B) Gastric cancer", "C) Intestinal obstruction", "D) Aortic aneurysm"],
+                correct_answer: "B",
+                explanation_ar: "يُعد سرطان المعدة (Gastric cancer) أحد المضاعفات المهددة للحياة لالتهاب المعدة المزمن."
+            },
+            {
+                question_text: "What is the most accurate indicator of a client's fluid balance?",
+                options: ["A) Skin turgor", "B) Daily weight", "C) Urine output", "D) Blood pressure"],
+                correct_answer: "B",
+                explanation_ar: "الوزن اليومي (daily weight) هو المؤشر الأكثر دقة لتوازن السوائل، لأن أي تغير في الوزن يعكس احتباسًا أو فقدانًا للسوائل."
+            },
+            {
+                question_text: "Which of the following describes the condition of a patient with a respiratory rate below 12 breaths/minute?",
+                options: ["A) Eupnea", "B) Bradypnea", "C) Dyspnea", "D) Apnea"],
+                correct_answer: "B",
+                explanation_ar: "بطء التنفس (Bradypnea) هو حالة يكون فيها معدل التنفس أقل من 12 نفسًا في الدقيقة."
+            },
+            {
+                question_text: "The normal range of adult oral temperature is:",
+                options: ["A) 35-36°C", "B) 36.5-37.5°C", "C) 37.5-38.5°C", "D) 38.5-39.5°C"],
+                correct_answer: "B",
+                explanation_ar: "المعدل الطبيعي لدرجة الحرارة عن طريق الفم لدى البالغين هو 36.5-37.5 درجة مئوية."
+            },
+            {
+                question_text: "The nurse is taking a client's pulse. She counts 65 beats per minute. This rate is considered:",
+                options: ["A) Tachycardia", "B) Bradycardia", "C) Normal", "D) Irregular"],
+                correct_answer: "C",
+                explanation_ar: "معدل النبض الطبيعي لدى البالغين يتراوح بين 60-100 نبضة في الدقيقة، لذا فإن 65 نبضة تعتبر طبيعية."
+            },
+            {
+                question_text: "Which of the following is the most accurate site to take the pulse?",
+                options: ["A) Radial", "B) Brachial", "C) Apical", "D) Femoral"],
+                correct_answer: "C",
+                explanation_ar: "النبض القمي (Apical) هو الأكثر دقة لأنه يقاس مباشرة على القلب، مما يعطي فكرة دقيقة عن معدل ضربات القلب."
+            },
+            {
+                question_text: "What is the normal blood pressure for an adult?",
+                options: ["A) 140/90 mmHg", "B) 120/80 mmHg", "C) 100/60 mmHg", "D) 160/100 mmHg"],
+                correct_answer: "B",
+                explanation_ar: "يُعتبر ضغط الدم الطبيعي للبالغين 120/80 مم زئبق."
+            },
+            {
+                question_text: "A patient with a blood pressure of 140/90 mmHg is classified as:",
+                options: ["A) Hypotension", "B) Normal", "C) Hypertension", "D) Shock"],
+                correct_answer: "C",
+                explanation_ar: "ضغط الدم 140/90 مم زئبق يُصنف على أنه ارتفاع في ضغط الدم (Hypertension)."
+            },
+            {
+                question_text: "A nurse is caring for a patient who is postoperative. All of the following are nursing responsibilities except:",
+                options: ["A) Monitoring vital signs", "B) Encouraging early ambulation", "C) Preventing infection", "D) Limiting fluid intake to prevent edema"],
+                correct_answer: "D",
+                explanation_ar: "لا يُعتبر تقييد تناول السوائل لمنع الوذمة مسؤولية تمريضية أساسية بعد العملية الجراحية، حيث يجب تقييم حالة المريض الفردية. أما مراقبة العلامات الحيوية، وتشجيع الحركة المبكرة، ومنع العدوى فهي مسؤوليات أساسية."
+            },
+            {
+                question_text: "The nurse in charge is assessing a patient's abdomen. Which examination should be performed first?",
+                options: ["A) Inspection", "B) Percussion", "C) Palpation", "D) Auscultation"],
+                correct_answer: "A",
+                explanation_ar: "الفحص البصري (Inspection) هو الخطوة الأولى قبل أي لمس أو طرق للبطن، لمنع تغيير أصوات الأمعاء أو التسبب في انزعاج المريض."
+            },
+            {
+                question_text: "The best route of medication administration pre-operative is:",
+                options: ["A) Oral", "B) Sublingual", "C) Intravenous", "D) Buccal"],
+                correct_answer: "C",
+                explanation_ar: "الطريق الوريدي هو الأفضل قبل العملية، لأن المريض عادة يكون 'NPO' (لا شيء عن طريق الفم)، كما أن الدواء الوريدي يضمن تأثيرًا سريعًا ومباشرًا."
+            },
+            {
+                question_text: "Determine the contraindication for using the oral medication route:",
+                options: ["A) Unconscious client", "B) Conscious client", "C) Client has normal gastrointestinal motility", "D) Adult client with back pain"],
+                correct_answer: "A",
+                explanation_ar: "المريض الغائب عن الوعي (Unconscious client) لا يستطيع ابتلاع الدواء بأمان، مما يزيد من خطر الاختناق أو الشفط."
+            },
+            {
+                question_text: "The nurse providing education to a client who is newly diagnosed with diabetes mellitus, all of the following should the nurse emphasize, except?",
+                options: ["A) Don't walk barefoot", "B) Use a heating pad to keep feet warm", "C) Wear proper fitting shoes", "D) Inspect feet daily"],
+                correct_answer: "B",
+                explanation_ar: "لا يجب على المريض بالسكري استخدام وسادة التدفئة (heating pad) على قدميه، لأن الاعتلال العصبي السكري قد يقلل الإحساس بالحرارة، مما قد يؤدي إلى حروق دون أن يشعر بها."
+            },
+            {
+                question_text: "A client is suspected of having hepatitis. Which diagnostic test result will assist in confirming this diagnosis?",
+                options: ["A) elevated Hb level", "B) elevated serum bilirubin level", "C) elevated BUN level", "D) decreased erythrocyte sedimentation rate"],
+                correct_answer: "B",
+                explanation_ar: "ارتفاع مستوى البيليروبين في الدم (elevated serum bilirubin) هو مؤشر رئيسي على تلف الكبد، والذي يعد سمة مميزة لالتهاب الكبد (Hepatitis)."
+            },
+            {
+                question_text: "The blood test which does NOT require fasting and shows your average blood sugar level for the past 2 to 3 months is?",
+                options: ["A) Fasting blood sugar", "B) Random blood sugar", "C) Glucose tolerance test", "D) Glycosylated hemoglobin (HbA1c)"],
+                correct_answer: "D",
+                explanation_ar: "اختبار الهيموجلوبين السكري (HbA1c) لا يتطلب الصيام ويعطي متوسط مستوى السكر في الدم خلال 2-3 أشهر الماضية، مما يجعله أداة ممتازة لمراقبة السكري على المدى الطويل."
+            },
+            {
+                question_text: "Which food choices indicate the client with chronic renal failure understands the nurse's health education?",
+                options: ["A) high sodium diet", "B) high protein diet", "C) high carbohydrate diet", "D) low-protein and low-sodium diet"],
+                correct_answer: "D",
+                explanation_ar: "المرضى الذين يعانون من الفشل الكلوي المزمن يجب أن يتبعوا نظامًا غذائيًا منخفض البروتين والصوديوم، للمساعدة في تقليل الإجهاد على الكلى وتقليل احتباس السوائل."
+            },
+            {
+                question_text: "Which of the following symptoms indicates the presence of active duodenal ulcer?",
+                options: ["A) weight loss", "B) vomiting with blood", "C) pain relieved by food intake", "D) pain radiating down the right arm"],
+                correct_answer: "C",
+                explanation_ar: "عادة ما يتم تخفيف الألم الناتج عن قرحة الاثني عشر (duodenal ulcer) بتناول الطعام، حيث يقوم الطعام بتغطية القرحة مؤقتًا وتخفيف الحموضة."
+            },
+            {
+                question_text: "The most common complication following the diagnosis of deep vein thrombosis (DVT) is?",
+                options: ["A) pneumonia", "B) pulmonary edema", "C) pulmonary embolism", "D) myocardial infarction"],
+                correct_answer: "C",
+                explanation_ar: "الانسداد الرئوي (Pulmonary embolism) هو أخطر وأكثر المضاعفات شيوعًا لتجلط الأوردة العميقة (DVT)، حيث تنتقل الجلطة من الساق إلى الرئتين، مما يهدد الحياة."
+            },
+            {
+                question_text: "The most common respiratory disease that is treated by penicillin is?",
+                options: ["A) Viral infection", "B) Influenza", "C) Common cold", "D) Bacterial Pharyngitis"],
+                correct_answer: "D",
+                explanation_ar: "التهاب البلعوم البكتيري (Bacterial Pharyngitis)، خاصةً الناتج عن بكتيريا Streptococcus، يتم علاجه بشكل فعال بالمضادات الحيوية مثل البنسلين."
+            },
+            {
+                question_text: "Wheezing is an abnormal breathing sound and an obvious sign of which disease?",
+                options: ["A) Pleural effusion", "B) Pulmonary edema", "C) Asthma", "D) Atelectasis"],
+                correct_answer: "C",
+                explanation_ar: "الأزيز (Wheezing) هو صوت تنفس غير طبيعي ينتج عن تضيق الشعب الهوائية، وهو علامة مميزة لمرض الربو (Asthma)."
+            },
+            {
+                question_text: "Many enzymes are released into the bloodstream in response to MI (myocardial infarction). Which of the following enzymes is cardio-specific?",
+                options: ["A) SGOT", "B) LDH", "C) Troponin", "D) ALT"],
+                correct_answer: "C",
+                explanation_ar: "التروبونين (Troponin) هو إنزيم محدد لعضلة القلب، ويتم إطلاقه في مجرى الدم عند حدوث تلف في عضلة القلب، مما يجعله مؤشرًا موثوقًا لاحتشاء عضلة القلب."
+            },
+            {
+                question_text: "The nurse prepares a female client for appendectomy surgery, which instruction should be given in the preoperative period?",
+                options: ["A) To eat any food before the surgery", "B) To take oral medication", "C) To be NPO (nothing by mouth)", "D) To wear her jewelry before surgery"],
+                correct_answer: "C",
+                explanation_ar: "قبل أي عملية جراحية، يجب أن يتبع المريض تعليمات 'NPO' (لا شيء عن طريق الفم)، لتجنب خطر الشفط الرئوي أثناء التخدير."
+            },
+            {
+                question_text: "The most important teaching that a nurse gives to a client with an acute attack of colitis is?",
+                options: ["A) Restrict fluids", "B) Eat only low-fiber food", "C) Eat high-fiber food", "D) Restrict the diet to milk only"],
+                correct_answer: "B",
+                explanation_ar: "في حالة النوبة الحادة من التهاب القولون، يجب على المريض تناول أطعمة منخفضة الألياف لتقليل تهيج الأمعاء."
+            },
+            {
+                question_text: "Which of the following is the most effective nursing action to prevent a pulmonary embolism in a bedridden client?",
+                options: ["A) Change position every 4 hours", "B) Administering aspirin as a prophylactic measure", "C) Encouraging deep breathing exercises", "D) Applying an elastic stocking"],
+                correct_answer: "D",
+                explanation_ar: "تطبيق الجوارب الضاغطة المرنة (elastic stockings) هو إجراء فعال لمنع تجلط الدم في الأوردة العميقة، وبالتالي يقلل من خطر الإصابة بالانسداد الرئوي."
+            },
+            {
+                question_text: "All of the following are the primary functions of the kidneys except?",
+                options: ["A) Formation of urine", "B) Control of fluid and electrolytes balance", "C) Production of erythropoietin", "D) Destruction of blood cells"],
+                correct_answer: "D",
+                explanation_ar: "تدمير خلايا الدم لا يعد من الوظائف الأساسية للكلى. وظائفها تشمل تكوين البول، تنظيم السوائل والشوارد، وإنتاج الإريثروبويتين."
+            },
+            {
+                question_text: "The main function of the liver is?",
+                options: ["A) Glucose formation", "B) Storing bile", "C) Absorption of food", "D) Producing insulin"],
+                correct_answer: "A",
+                explanation_ar: "أحد الوظائف الرئيسية للكبد هو تكوين الجلوكوز (glucose formation) من مصادر غير كربوهيدراتية (عملية استحداث الجلوكوز)."
+            },
+            {
+                question_text: "What is the most common cause of glomerulonephritis?",
+                options: ["A) Chronic alcoholism", "B) Urinary tract infection", "C) Streptococcal infection", "D) Diabetes Mellitus"],
+                correct_answer: "C",
+                explanation_ar: "السبب الأكثر شيوعًا لالتهاب كبيبات الكلى (glomerulonephritis) هو العدوى بالبكتيريا العقدية (Streptococcal infection)."
+            },
+            {
+                question_text: "A nursing student is providing care to a client who underwent a thyroidectomy. The client complains of tingling in their fingers and toes and muscle spasms. The nurse suspects that the client is experiencing which of the following?",
+                options: ["A) Hyperthyroidism", "B) Hypocalcemia", "C) Hypokalemia", "D) Hypoglycemia"],
+                correct_answer: "B",
+                explanation_ar: "تنميل الأصابع والقدمين وتشنجات العضلات هي علامات مميزة لنقص الكالسيوم في الدم (Hypocalcemia)، والذي يمكن أن يحدث كأحد مضاعفات استئصال الغدة الدرقية إذا تأثرت الغدة المجاورة للدرقية."
+            },
+            {
+                question_text: "The nurse is preparing to administer insulin to a client. Which of the following is the most important nursing action before administration?",
+                options: ["A) Check the client's blood pressure", "B) Check the client's temperature", "C) Check the client's blood glucose level", "D) Check the client's level of consciousness"],
+                correct_answer: "C",
+                explanation_ar: "قبل إعطاء الأنسولين، من الضروري التحقق من مستوى السكر في دم المريض (blood glucose level) لتحديد الجرعة المناسبة ومنع حدوث نقص سكر الدم."
+            },
+            {
+                question_text: "The most common type of ulcer is?",
+                options: ["A) Peptic ulcer", "B) Gastric ulcer", "C) Duodenal ulcer", "D) Esophageal ulcer"],
+                correct_answer: "C",
+                explanation_ar: "قرحة الاثني عشر (Duodenal ulcer) هي النوع الأكثر شيوعًا من القرح الهضمية."
+            },
+            {
+                question_text: "A patient with peptic ulcer disease complains of epigastric pain and indigestion, which food would be most appropriate for this patient?",
+                options: ["A) Carbonated drinks", "B) Fatty fried foods", "C) Spicy foods", "D) Boiled potatoes"],
+                correct_answer: "D",
+                explanation_ar: "يُنصح مرضى قرحة المعدة بتناول الأطعمة المسلوقة وغير المتبلة مثل البطاطا المسلوقة، حيث أنها لا تهيج بطانة المعدة."
+            },
+            {
+                question_text: "Which of the following is considered a life-threatening complication of chronic gastritis?",
+                options: ["A) Peritonitis", "B) Gastric cancer", "C) Intestinal obstruction", "D) Aortic aneurysm"],
+                correct_answer: "B",
+                explanation_ar: "يُعد سرطان المعدة (Gastric cancer) أحد المضاعفات المهددة للحياة لالتهاب المعدة المزمن."
+            },
+            {
+                question_text: "What is the most accurate indicator of a client's fluid balance?",
+                options: ["A) Skin turgor", "B) Daily weight", "C) Urine output", "D) Blood pressure"],
+                correct_answer: "B",
+                explanation_ar: "الوزن اليومي (daily weight) هو المؤشر الأكثر دقة لتوازن السوائل، لأن أي تغير في الوزن يعكس احتباسًا أو فقدانًا للسوائل."
+            },
+            {
+                question_text: "Which of the following describes the condition of a patient with a respiratory rate below 12 breaths/minute?",
+                options: ["A) Eupnea", "B) Bradypnea", "C) Dyspnea", "D) Apnea"],
+                correct_answer: "B",
+                explanation_ar: "بطء التنفس (Bradypnea) هو حالة يكون فيها معدل التنفس أقل من 12 نفسًا في الدقيقة."
+            },
+            {
+                question_text: "The normal range of adult oral temperature is:",
+                options: ["A) 35-36°C", "B) 36.5-37.5°C", "C) 37.5-38.5°C", "D) 38.5-39.5°C"],
+                correct_answer: "B",
+                explanation_ar: "المعدل الطبيعي لدرجة الحرارة عن طريق الفم لدى البالغين هو 36.5-37.5 درجة مئوية."
+            },
+            {
+                question_text: "The nurse is taking a client's pulse. She counts 65 beats per minute. This rate is considered:",
+                options: ["A) Tachycardia", "B) Bradycardia", "C) Normal", "D) Irregular"],
+                correct_answer: "C",
+                explanation_ar: "معدل النبض الطبيعي لدى البالغين يتراوح بين 60-100 نبضة في الدقيقة، لذا فإن 65 نبضة تعتبر طبيعية."
+            },
+            {
+                question_text: "Which of the following is the most accurate site to take the pulse?",
+                options: ["A) Radial", "B) Brachial", "C) Apical", "D) Femoral"],
+                correct_answer: "C",
+                explanation_ar: "النبض القمي (Apical) هو الأكثر دقة لأنه يقاس مباشرة على القلب، مما يعطي فكرة دقيقة عن معدل ضربات القلب."
+            },
+            {
+                question_text: "What is the normal blood pressure for an adult?",
+                options: ["A) 140/90 mmHg", "B) 120/80 mmHg", "C) 100/60 mmHg", "D) 160/100 mmHg"],
+                correct_answer: "B",
+                explanation_ar: "يُعتبر ضغط الدم الطبيعي للبالغين 120/80 مم زئبق."
+            },
+            {
+                question_text: "A patient with a blood pressure of 140/90 mmHg is classified as:",
+                options: ["A) Hypotension", "B) Normal", "C) Hypertension", "D) Shock"],
+                correct_answer: "C",
+                explanation_ar: "ضغط الدم 140/90 مم زئبق يُصنف على أنه ارتفاع في ضغط الدم (Hypertension)."
+            },
+            {
+                question_text: "A nurse is caring for a patient who is postoperative. All of the following are nursing responsibilities except:",
+                options: ["A) Monitoring vital signs", "B) Encouraging early ambulation", "C) Preventing infection", "D) Limiting fluid intake to prevent edema"],
+                correct_answer: "D",
+                explanation_ar: "لا يُعتبر تقييد تناول السوائل لمنع الوذمة مسؤولية تمريضية أساسية بعد العملية الجراحية، حيث يجب تقييم حالة المريض الفردية. أما مراقبة العلامات الحيوية، وتشجيع الحركة المبكرة، ومنع العدوى فهي مسؤوليات أساسية."
+            },
+            {
+                question_text: "The nurse considers tetany (muscle tightening) the most characteristic sign of:",
+                options: ["A) Hyponatremia", "B) Hypokalemia", "C) Hypocalcemia", "D) Hypovolemia"],
+                correct_answer: "C",
+                explanation_ar: "التكزز (Tetany) هو العلامة الأكثر شيوعًا لنقص الكالسيوم في الدم (Hypocalcemia)، حيث يؤدي انخفاض مستويات الكالسيوم إلى زيادة استثارة الأعصاب والعضلات، مما يسبب التشنجات والتقلصات العضلية."
+            },
+            {
+                question_text: "Which of the following is an essential nursing action before administering nitroglycerin for angina?",
+                options: ["A) Assess the patient's bowel sounds", "B) Perform a neurological assessment", "C) Assess blood pressure", "D) Check the patient's respiratory rate"],
+                correct_answer: "C",
+                explanation_ar: "قبل إعطاء النتروجليسرين، يجب على الممرضة قياس ضغط الدم (blood pressure) للمريض. النتروجليسرين هو موسع للأوعية الدموية يمكن أن يسبب انخفاضًا حادًا في ضغط الدم، لذا من الضروري التأكد من أن ضغط المريض ليس منخفضًا جدًا قبل إعطائه."
+            },
+            {
+                question_text: "What is the primary goal of nursing interventions for a patient experiencing angina?",
+                options: ["A) Increase physical activity levels", "B) Relieve chest pain and improve oxygen supply to the heart", "C) Lower blood sugar levels", "D) Prevent gastrointestinal discomfort"],
+                correct_answer: "B",
+                explanation_ar: "الهدف الأساسي من التدخلات التمريضية لمريض الذبحة الصدرية هو تخفيف ألم الصدر وتحسين وصول الأكسجين إلى عضلة القلب، مما يقلل من الإجهاد على القلب ويخفف الأعراض."
+            },
+            {
+                question_text: "A nurse is providing oxygen therapy to a client using a face mask. What is an important nursing consideration for this client?",
+                options: ["A) Encourage the client to remove the mask during meals", "B) Assess the client for skin breakdown around the mask", "C) Check the client's oxygen saturation every 4 hours", "D) Keep the patient in supine position"],
+                correct_answer: "B",
+                explanation_ar: "عند استخدام قناع الأكسجين لفترات طويلة، من الضروري تقييم المريض بشكل دوري بحثًا عن أي تهيج أو تآكل في الجلد حول حواف القناع، خاصةً عند الأنف والأذنين."
+            },
+            {
+                question_text: "What is a safety measure to prevent poisoning?",
+                options: ["A) Use unlocked cabinet for cleaning agents", "B) Use empty containers of cleaning agents to store different substances", "C) Take medication in front of children", "D) Keep cleaning agents away from children's reach"],
+                correct_answer: "D",
+                explanation_ar: "أبسط وأهم إجراء للسلامة لمنع التسمم هو حفظ مواد التنظيف والمواد الكيميائية الأخرى بعيدًا عن متناول الأطفال، ويفضل في خزانة مغلقة ومؤمنة."
+            },
+            {
+                question_text: "A nurse performs an assessment on a client with type 2 diabetes mellitus. Vital signs: respiration 20 breaths/minute, temperature 40.0°C pulse 100 beats/minute, fasting blood glucose 99 mg/dL Which finding should be the priority concern?",
+                options: ["A) Respiration", "B) Pulse", "C) Temperature", "D) Glucose level"],
+                correct_answer: "C",
+                explanation_ar: "ارتفاع درجة الحرارة (40.0°C) هو أكثر ما يثير القلق لأنه قد يشير إلى وجود عدوى، والتي يمكن أن تسبب مضاعفات خطيرة لدى مرضى السكري."
+            },
+            {
+                question_text: "Which one of the following medication administration routes has the most rapid effect?",
+                options: ["A) Oral", "B) Intradermal", "C) Intravenous", "D) Subcutaneous"],
+                correct_answer: "C",
+                explanation_ar: "الطريق الوريدي (Intravenous) هو الأسرع في إعطاء الدواء لأنه يتم إدخاله مباشرة في مجرى الدم، مما يضمن وصوله الفوري إلى الأنسجة المستهدفة."
+            },
+            {
+                question_text: "A wound that is caused by a sharp instrument, open and painful, is called:",
+                options: ["A) Puncturing", "B) Pressure", "C) Laceration", "D) Incision"],
+                correct_answer: "D",
+                explanation_ar: "الجرح الذي يسببه أداة حادة، ويكون مفتوحًا ومؤلمًا، يسمى شقًا (Incision)."
+            },
+            {
+                question_text: "A nursing diagnosis is:",
+                options: ["A) A clinical judgment about individual/family", "B) A patient-centred statement guides interventions by nurses", "C) A statement about the patient's responses to actual and potential health problems", "D) Derived from medical diagnosis"],
+                correct_answer: "C",
+                explanation_ar: "التشخيص التمريضي (Nursing diagnosis) هو حكم سريري حول استجابات المريض للمشكلات الصحية الفعلية أو المحتملة، ويوجه خطة الرعاية التمريضية."
+            },
+            {
+                question_text: "Which of the following is NOT a correct action when taking radial pulse?",
+                options: ["A) Put the palms downward", "B) Use the thumb to palpate the artery", "C) Use two or three fingers to palpate the pulse at the inner wrist", "D) Assess the pulse rate, rhythm, volume, and bilateral quality"],
+                correct_answer: "B",
+                explanation_ar: "استخدام الإبهام لتحسس النبض ليس صحيحًا، حيث أن الإبهام له نبضه الخاص، مما قد يؤدي إلى قراءات غير دقيقة."
+            },
+            {
+                question_text: "Which of the following situations is an indication for taking oral temperature?",
+                options: ["A) Children under 6 years", "B) Conscious patient", "C) Patients receiving oxygen through a mask", "D) Patients with fractured jaw"],
+                correct_answer: "B",
+                explanation_ar: "قياس درجة الحرارة عن طريق الفم هو الأنسب للمرضى الواعين (Conscious patient) القادرين على التعاون والحفاظ على الميزان تحت اللسان."
+            },
+            {
+                question_text: "The pulse rate of 130 beats/min for a 35-year-old woman is considered:",
+                options: ["A) Bradycardia", "B) Hypotension", "C) Tachycardia", "D) Orthopnea"],
+                correct_answer: "C",
+                explanation_ar: "النبض الذي يزيد عن 100 نبضة في الدقيقة يسمى تسرع القلب (Tachycardia)."
+            },
+            {
+                question_text: "All of these are advantages of early ambulation to a postoperative patient, except:",
+                options: ["A) Promotes ventilation", "B) Enhances wound healing", "C) Prevents DVT", "D) Increases anxiety and pain"],
+                correct_answer: "D",
+                explanation_ar: "المشي المبكر بعد العملية يقلل من القلق والألم، لذا فإن 'يزيد القلق والألم' (Increases anxiety and pain) ليس من فوائده."
+            },
+            {
+                question_text: "In which patient may pulse oximetry not be a reliable indicator of oxygen saturation?",
+                options: ["A) Patient with a fever", "B) Patient in hypovolemic shock", "C) Patient who is anesthetized", "D) Patient receiving oxygen therapy"],
+                correct_answer: "B",
+                explanation_ar: "لا يُعد مقياس التأكسج النبضي (Pulse Oximetry) موثوقًا للمرضى الذين يعانون من صدمة نقص حجم الدم (Hypovolemic shock) لأن انخفاض تدفق الدم إلى الأطراف يؤثر على دقة القراءة."
+            },
+            {
+                question_text: "Which of the following observations by the nurse indicates an effective action of digoxin?",
+                options: ["A) Decreased urinary output", "B) Increased respiratory rate", "C) Decreased heart rate", "D) Weight loss"],
+                correct_answer: "C",
+                explanation_ar: "الديجوكسين هو دواء للقلب يعمل على تقوية الانقباضات القلبية وإبطاء معدل ضربات القلب. لذلك، فإن ملاحظة انخفاض معدل ضربات القلب تشير إلى فعالية الدواء."
+            },
+            {
+                question_text: "What is the primary goal of nursing interventions for a patient experiencing angina?",
+                options: ["A) Increase physical activity levels", "B) Relieve chest pain and improve oxygen supply to the heart", "C) Lower blood sugar levels", "D) Prevent gastrointestinal discomfort"],
+                correct_answer: "B",
+                explanation_ar: "الهدف الأساسي من التدخلات التمريضية هو تخفيف ألم الصدر وتحسين إمداد الأكسجين إلى القلب."
+            },
+            {
+                question_text: "Which position should a nurse encourage a patient with angina to adopt during chest pain?",
+                options: ["A) High Fowler's position", "B) Supine position", "C) Trendelenburg position", "D) Prone position"],
+                correct_answer: "A",
+                explanation_ar: "وضعية فاولر العالية (High Fowler's position) تساعد على تخفيف الضغط على الرئتين والقلب، مما يسهل التنفس ويقلل من الألم."
+            },
+            {
+                question_text: "What diagnostic test should a nurse anticipate for a patient presenting with angina?",
+                options: ["A) Electrocardiogram (ECG)", "B) Complete blood count (CBC)", "C) Chest X-ray", "D) Pulmonary function test"],
+                correct_answer: "A",
+                explanation_ar: "تخطيط القلب الكهربائي (ECG) هو الاختبار التشخيصي الأكثر شيوعًا وضرورة لتحديد ما إذا كان هناك نقص في الأكسجين لعضلة القلب، والذي يميز الذبحة الصدرية."
+            },
+            {
+                question_text: "A patient with angina reports that their chest pain persists after taking nitroglycerin. What should the nurse do next?",
+                options: ["A) Reassure the patient and monitor their pain", "B) Administer another dose of nitroglycerin after 5 minutes, up to 3 doses", "C) Delay further interventions and encourage the patient to sleep", "D) Withhold further medication and notify the physician"],
+                correct_answer: "B",
+                explanation_ar: "إذا استمر ألم الصدر بعد الجرعة الأولى من النتروجليسرين، يجب إعطاء جرعة ثانية بعد 5 دقائق، ويمكن تكرار ذلك حتى 3 جرعات قبل طلب المساعدة الطبية الفورية."
+            },
+            {
+                question_text: "A nurse is evaluating a client with left-sided heart failure. Which finding should the nurse expect to assess?",
+                options: ["A) Dyspnea", "B) Ascites", "C) Hepatomegaly", "D) Jugular vein distention"],
+                correct_answer: "A",
+                explanation_ar: "فشل القلب الأيسر يؤدي إلى احتقان في الرئتين، مما يسبب ضيقًا في التنفس (Dyspnea) كعلامة رئيسية."
+            },
+            {
+                question_text: "A client reports substernal chest pain. Test results show ECG changes and elevated cardiac troponin. What should be the focus of nursing care?",
+                options: ["A) Improving myocardial oxygenation and reducing cardiac workload", "B) Reducing anxiety", "C) Eliminating noises in the department", "D) Increasing fluid intake"],
+                correct_answer: "A",
+                explanation_ar: "تشير هذه العلامات إلى احتشاء عضلة القلب (Myocardial Infarction)، لذا فإن أولوية الرعاية التمريضية هي تحسين الأكسجة للقلب وتقليل الإجهاد عليه."
+            },
+            {
+                question_text: "An elevation in which of the following enzymes is indicative of pancreatitis?",
+                options: ["A) Alkaline phosphatase", "B) Acid phosphatase", "C) Creatine phosphokinase", "D) Amylase"],
+                correct_answer: "D",
+                explanation_ar: "ارتفاع إنزيم الأميليز (Amylase) هو مؤشر شائع ومهم لالتهاب البنكرياس (Pancreatitis)."
+            },
+            {
+                question_text: "The health condition that is an occlusion of a coronary artery due to atherosclerosis or embolus resulting in necrosis of the myocardium is:",
+                options: ["A) Angina", "B) Myocarditis", "C) Pericarditis", "D) Myocardial infarction"],
+                correct_answer: "D",
+                explanation_ar: "احتشاء عضلة القلب (Myocardial infarction) هو انسداد في الشريان التاجي يؤدي إلى موت جزء من عضلة القلب بسبب نقص الأكسجين."
+            },
+            {
+                question_text: "Which assessment would be the most accurate way for the nurse to evaluate patient fluid balance?",
+                options: ["A) Skin turgor", "B) Presence of edema", "C) Color of urine", "D) Daily weight"],
+                correct_answer: "D",
+                explanation_ar: "قياس الوزن اليومي هو الطريقة الأكثر دقة لتقييم توازن السوائل في جسم المريض، حيث أن التغيرات في الوزن تعكس بشكل مباشر احتباس السوائل أو فقدانها."
+            },
+            {
+                question_text: "The safety measures for an 11-year-old child is:",
+                options: ["A) Teach child to use fireworks", "B) Teach them about traffic and safety rules", "C) Drive education", "D) Teach them to play with anyone"],
+                correct_answer: "B",
+                explanation_ar: "تعليم الطفل قواعد المرور والسلامة هو أهم إجراء وقائي لهذا العمر، حيث يزداد استقلالهم ويصبحون أكثر عرضة لحوادث الطرق."
+            },
+            {
+                question_text: "An employee health nurse teaches a body mechanics class. While demonstrating proper lifting techniques, the nurse says:",
+                options: ["A) Put the object to be lifted 12 inches from your feet", "B) Lift no more than 50% of your body weight plus 5 kilograms", "C) Lift with the large muscles of the legs, abdomen, and arms", "D) Lift with flexed knees and hyperextended back"],
+                correct_answer: "C",
+                explanation_ar: "استخدام عضلات الجسم الكبيرة يقلل من خطر إصابات الظهر أثناء رفع الأشياء الثقيلة."
+            },
+            {
+                question_text: "Client who describes his pain 9 or 10 on numeric pain scale (0-10) is classified as having which of the following:",
+                options: ["A) Mild pain", "B) Mild to moderate pain", "C) Moderate to severe pain", "D) Very severe pain"],
+                correct_answer: "D",
+                explanation_ar: "تُصنف الألم كألم شديد جداً (Very severe pain) على مقياس الألم العددي من 0 إلى 10، عندما يكون في مستوى 9 أو 10."
+            },
+            {
+                question_text: "The nurse is preparing a bed to receive a post-operative patient. Which action is the most important?",
+                options: ["A) Place the patient's name on the bed", "B) Position the call bell in reach", "C) Put the pillow on the head of the bed", "D) Ensure the bed wheels are locked"],
+                correct_answer: "D",
+                explanation_ar: "التأكد من أن عجلات السرير مغلقة هو أهم إجراء لسلامة المريض بعد العملية، لمنع أي حركات غير متوقعة للسرير وتجنب السقوط."
+            },
+            {
+                question_text: "When giving a bed bath, a nurse begins by washing patient:",
+                options: ["A) Face", "B) Feet", "C) Anus", "D) Chest"],
+                correct_answer: "A",
+                explanation_ar: "يجب أن تبدأ الممرضة بغسل وجه المريض أولاً لأنه أنظف جزء من الجسم، مع الانتقال من المناطق النظيفة إلى المناطق الأكثر تلوثًا لمنع انتقال العدوى."
+            },
+            {
+                question_text: "Oxygen administered by nasal cannula should be regulated to delivery:",
+                options: ["A) 8-10 L/min", "B) 3-5 L/min", "C) 10-12 L/min", "D) 5-7 L/min"],
+                correct_answer: "B",
+                explanation_ar: "التدفق المعتاد للأكسجين عن طريق القنية الأنفية للبالغين هو 3-5 لتر/دقيقة، وهو يوفر تركيزًا مناسبًا من الأكسجين دون التسبب في تهيج."
+            },
+            {
+                question_text: "Total response to the emotional experience related to loss, manifested in feelings, and behaviors associated with overwhelming distress:",
+                options: ["A) Anger", "B) Depression", "C) Grief", "D) Denial"],
+                correct_answer: "C",
+                explanation_ar: "الحزن (Grief) هو الاستجابة الكاملة للخسارة عاطفيًا وسلوكيًا، ويشمل مشاعر وأحاسيس مرتبطة بالضيق الشديد."
+            },
+            {
+                question_text: "The nurse in charge is assessing a patient's abdomen. Which examination should be performed first?",
+                options: ["A) Inspection", "B) Percussion", "C) Palpation", "D) Auscultation"],
+                correct_answer: "A",
+                explanation_ar: "الفحص البصري (Inspection) هو الخطوة الأولى قبل أي لمس أو طرق للبطن، لمنع تغيير أصوات الأمعاء أو التسبب في انزعاج المريض."
+            },
+            {
+                question_text: "The best route of medication administration pre-operative is:",
+                options: ["A) Oral", "B) Sublingual", "C) Intravenous", "D) Buccal"],
+                correct_answer: "C",
+                explanation_ar: "الطريق الوريدي هو الأفضل قبل العملية، لأن المريض عادة يكون 'NPO' (لا شيء عن طريق الفم)، كما أن الدواء الوريدي يضمن تأثيرًا سريعًا ومباشرًا."
+            },
+            {
+                question_text: "Determine the contraindication for using the oral medication route:",
+                options: ["A) Unconscious client", "B) Conscious client", "C) Client has normal gastrointestinal motility", "D) Adult client with back pain"],
+                correct_answer: "A",
+                explanation_ar: "المريض الغائب عن الوعي (Unconscious client) لا يستطيع ابتلاع الدواء بأمان، مما يزيد من خطر الاختناق أو الشفط."
+            },
+            {
+                question_text: "The nurse providing education to a client who is newly diagnosed with diabetes mellitus, all of the following should the nurse emphasize, except?",
+                options: ["A) Don't walk barefoot", "B) Use a heating pad to keep feet warm", "C) Wear proper fitting shoes", "D) Inspect feet daily"],
+                correct_answer: "B",
+                explanation_ar: "لا يجب على المريض بالسكري استخدام وسادة التدفئة (heating pad) على قدميه، لأن الاعتلال العصبي السكري قد يقلل الإحساس بالحرارة، مما قد يؤدي إلى حروق دون أن يشعر بها."
+            },
+            {
+                question_text: "A client is suspected of having hepatitis. Which diagnostic test result will assist in confirming this diagnosis?",
+                options: ["A) elevated Hb level", "B) elevated serum bilirubin level", "C) elevated BUN level", "D) decreased erythrocyte sedimentation rate"],
+                correct_answer: "B",
+                explanation_ar: "ارتفاع مستوى البيليروبين في الدم (elevated serum bilirubin) هو مؤشر رئيسي على تلف الكبد، والذي يعد سمة مميزة لالتهاب الكبد (Hepatitis)."
+            },
+            {
+                question_text: "The blood test which does NOT require fasting and shows your average blood sugar level for the past 2 to 3 months is?",
+                options: ["A) Fasting blood sugar", "B) Random blood sugar", "C) Glucose tolerance test", "D) Glycosylated hemoglobin (HbA1c)"],
+                correct_answer: "D",
+                explanation_ar: "اختبار الهيموجلوبين السكري (HbA1c) لا يتطلب الصيام ويعطي متوسط مستوى السكر في الدم خلال 2-3 أشهر الماضية، مما يجعله أداة ممتازة لمراقبة السكري على المدى الطويل."
+            },
+            {
+                question_text: "Which food choices indicate the client with chronic renal failure understands the nurse's health education?",
+                options: ["A) high sodium diet", "B) high protein diet", "C) high carbohydrate diet", "D) low-protein and low-sodium diet"],
+                correct_answer: "D",
+                explanation_ar: "المرضى الذين يعانون من الفشل الكلوي المزمن يجب أن يتبعوا نظامًا غذائيًا منخفض البروتين والصوديوم، للمساعدة في تقليل الإجهاد على الكلى وتقليل احتباس السوائل."
+            },
+            {
+                question_text: "Which of the following symptoms indicates the presence of active duodenal ulcer?",
+                options: ["A) weight loss", "B) vomiting with blood", "C) pain relieved by food intake", "D) pain radiating down the right arm"],
+                correct_answer: "C",
+                explanation_ar: "عادة ما يتم تخفيف الألم الناتج عن قرحة الاثني عشر (duodenal ulcer) بتناول الطعام، حيث يقوم الطعام بتغطية القرحة مؤقتًا وتخفيف الحموضة."
+            },
+            {
+                question_text: "The most common complication following the diagnosis of deep vein thrombosis (DVT) is?",
+                options: ["A) pneumonia", "B) pulmonary edema", "C) pulmonary embolism", "D) myocardial infarction"],
+                correct_answer: "C",
+                explanation_ar: "الانسداد الرئوي (Pulmonary embolism) هو أخطر وأكثر المضاعفات شيوعًا لتجلط الأوردة العميقة (DVT)، حيث تنتقل الجلطة من الساق إلى الرئتين، مما يهدد الحياة."
+            },
+            {
+                question_text: "The most common respiratory disease that is treated by penicillin is?",
+                options: ["A) Viral infection", "B) Influenza", "C) Common cold", "D) Bacterial Pharyngitis"],
+                correct_answer: "D",
+                explanation_ar: "التهاب البلعوم البكتيري (Bacterial Pharyngitis)، خاصةً الناتج عن بكتيريا Streptococcus، يتم علاجه بشكل فعال بالمضادات الحيوية مثل البنسلين."
+            },
+            {
+                question_text: "Wheezing is an abnormal breathing sound and an obvious sign of which disease?",
+                options: ["A) Pleural effusion", "B) Pulmonary edema", "C) Asthma", "D) Atelectasis"],
+                correct_answer: "C",
+                explanation_ar: "الأزيز (Wheezing) هو صوت تنفس غير طبيعي ينتج عن تضيق الشعب الهوائية، وهو علامة مميزة لمرض الربو (Asthma)."
+            },
+            {
+                question_text: "Many enzymes are released into the bloodstream in response to MI (myocardial infarction). Which of the following enzymes is cardio-specific?",
+                options: ["A) SGOT", "B) LDH", "C) Troponin", "D) ALT"],
+                correct_answer: "C",
+                explanation_ar: "التروبونين (Troponin) هو إنزيم محدد لعضلة القلب، ويتم إطلاقه في مجرى الدم عند حدوث تلف في عضلة القلب، مما يجعله مؤشرًا موثوقًا لاحتشاء عضلة القلب."
+            },
+            {
+                question_text: "The nurse prepares a female client for appendectomy surgery, which instruction should be given in the preoperative period?",
+                options: ["A) To eat any food before the surgery", "B) To take oral medication", "C) To be NPO (nothing by mouth)", "D) To wear her jewelry before surgery"],
+                correct_answer: "C",
+                explanation_ar: "قبل أي عملية جراحية، يجب أن يتبع المريض تعليمات 'NPO' (لا شيء عن طريق الفم)، لتجنب خطر الشفط الرئوي أثناء التخدير."
+            },
+            {
+                question_text: "The most important teaching that a nurse gives to a client with an acute attack of colitis is?",
+                options: ["A) Restrict fluids", "B) Eat only low-fiber food", "C) Eat high-fiber food", "D) Restrict the diet to milk only"],
+                correct_answer: "B",
+                explanation_ar: "في حالة النوبة الحادة من التهاب القولون، يجب على المريض تناول أطعمة منخفضة الألياف لتقليل تهيج الأمعاء."
+            },
+            {
+                question_text: "Which of the following is the most effective nursing action to prevent a pulmonary embolism in a bedridden client?",
+                options: ["A) Change position every 4 hours", "B) Administering aspirin as a prophylactic measure", "C) Encouraging deep breathing exercises", "D) Applying an elastic stocking"],
+                correct_answer: "D",
+                explanation_ar: "تطبيق الجوارب الضاغطة المرنة (elastic stockings) هو إجراء فعال لمنع تجلط الدم في الأوردة العميقة، وبالتالي يقلل من خطر الإصابة بالانسداد الرئوي."
+            },
+            {
+                question_text: "All of the following are the primary functions of the kidneys except?",
+                options: ["A) Formation of urine", "B) Control of fluid and electrolytes balance", "C) Production of erythropoietin", "D) Destruction of blood cells"],
+                correct_answer: "D",
+                explanation_ar: "تدمير خلايا الدم لا يعد من الوظائف الأساسية للكلى. وظائفها تشمل تكوين البول، تنظيم السوائل والشوارد، وإنتاج الإريثروبويتين."
+            },
+            {
+                question_text: "The main function of the liver is?",
+                options: ["A) Glucose formation", "B) Storing bile", "C) Absorption of food", "D) Producing insulin"],
+                correct_answer: "A",
+                explanation_ar: "أحد الوظائف الرئيسية للكبد هو تكوين الجلوكوز (glucose formation) من مصادر غير كربوهيدراتية (عملية استحداث الجلوكوز)."
+            },
+            {
+                question_text: "What is the most common cause of glomerulonephritis?",
+                options: ["A) Chronic alcoholism", "B) Urinary tract infection", "C) Streptococcal infection", "D) Diabetes Mellitus"],
+                correct_answer: "C",
+                explanation_ar: "السبب الأكثر شيوعًا لالتهاب كبيبات الكلى (glomerulonephritis) هو العدوى بالبكتيريا العقدية (Streptococcal infection)."
+            },
+            {
+                question_text: "A nursing student is providing care to a client who underwent a thyroidectomy. The client complains of tingling in their fingers and toes and muscle spasms. The nurse suspects that the client is experiencing which of the following?",
+                options: ["A) Hyperthyroidism", "B) Hypocalcemia", "C) Hypokalemia", "D) Hypoglycemia"],
+                correct_answer: "B",
+                explanation_ar: "تنميل الأصابع والقدمين وتشنجات العضلات هي علامات مميزة لنقص الكالسيوم في الدم (Hypocalcemia)، والذي يمكن أن يحدث كأحد مضاعفات استئصال الغدة الدرقية إذا تأثرت الغدة المجاورة للدرقية."
+            },
+            {
+                question_text: "The nurse is preparing to administer insulin to a client. Which of the following is the most important nursing action before administration?",
+                options: ["A) Check the client's blood pressure", "B) Check the client's temperature", "C) Check the client's blood glucose level", "D) Check the client's level of consciousness"],
+                correct_answer: "C",
+                explanation_ar: "قبل إعطاء الأنسولين، من الضروري التحقق من مستوى السكر في دم المريض (blood glucose level) لتحديد الجرعة المناسبة ومنع حدوث نقص سكر الدم."
+            },
+            {
+                question_text: "The most common type of ulcer is?",
+                options: ["A) Peptic ulcer", "B) Gastric ulcer", "C) Duodenal ulcer", "D) Esophageal ulcer"],
+                correct_answer: "C",
+                explanation_ar: "قرحة الاثني عشر (Duodenal ulcer) هي النوع الأكثر شيوعًا من القرح الهضمية."
+            },
+            {
+                question_text: "A patient with peptic ulcer disease complains of epigastric pain and indigestion, which food would be most appropriate for this patient?",
+                options: ["A) Carbonated drinks", "B) Fatty fried foods", "C) Spicy foods", "D) Boiled potatoes"],
+                correct_answer: "D",
+                explanation_ar: "يُنصح مرضى قرحة المعدة بتناول الأطعمة المسلوقة وغير المتبلة مثل البطاطا المسلوقة، حيث أنها لا تهيج بطانة المعدة."
+            },
+            {
+                question_text: "Which of the following is considered a life-threatening complication of chronic gastritis?",
+                options: ["A) Peritonitis", "B) Gastric cancer", "C) Intestinal obstruction", "D) Aortic aneurysm"],
+                correct_answer: "B",
+                explanation_ar: "يُعد سرطان المعدة (Gastric cancer) أحد المضاعفات المهددة للحياة لالتهاب المعدة المزمن."
+            },
+            {
+                question_text: "What is the most accurate indicator of a client's fluid balance?",
+                options: ["A) Skin turgor", "B) Daily weight", "C) Urine output", "D) Blood pressure"],
+                correct_answer: "B",
+                explanation_ar: "الوزن اليومي (daily weight) هو المؤشر الأكثر دقة لتوازن السوائل، لأن أي تغير في الوزن يعكس احتباسًا أو فقدانًا للسوائل."
+            },
+            {
+                question_text: "Which of the following describes the condition of a patient with a respiratory rate below 12 breaths/minute?",
+                options: ["A) Eupnea", "B) Bradypnea", "C) Dyspnea", "D) Apnea"],
+                correct_answer: "B",
+                explanation_ar: "بطء التنفس (Bradypnea) هو حالة يكون فيها معدل التنفس أقل من 12 نفسًا في الدقيقة."
+            },
+            {
+                question_text: "The normal range of adult oral temperature is:",
+                options: ["A) 35-36°C", "B) 36.5-37.5°C", "C) 37.5-38.5°C", "D) 38.5-39.5°C"],
+                correct_answer: "B",
+                explanation_ar: "المعدل الطبيعي لدرجة الحرارة عن طريق الفم لدى البالغين هو 36.5-37.5 درجة مئوية."
+            },
+            {
+                question_text: "The nurse is taking a client's pulse. She counts 65 beats per minute. This rate is considered:",
+                options: ["A) Tachycardia", "B) Bradycardia", "C) Normal", "D) Irregular"],
+                correct_answer: "C",
+                explanation_ar: "معدل النبض الطبيعي لدى البالغين يتراوح بين 60-100 نبضة في الدقيقة، لذا فإن 65 نبضة تعتبر طبيعية."
+            },
+            {
+                question_text: "Which of the following is the most accurate site to take the pulse?",
+                options: ["A) Radial", "B) Brachial", "C) Apical", "D) Femoral"],
+                correct_answer: "C",
+                explanation_ar: "النبض القمي (Apical) هو الأكثر دقة لأنه يقاس مباشرة على القلب، مما يعطي فكرة دقيقة عن معدل ضربات القلب."
+            },
+            {
+                question_text: "What is the normal blood pressure for an adult?",
+                options: ["A) 140/90 mmHg", "B) 120/80 mmHg", "C) 100/60 mmHg", "D) 160/100 mmHg"],
+                correct_answer: "B",
+                explanation_ar: "يُعتبر ضغط الدم الطبيعي للبالغين 120/80 مم زئبق."
+            },
+            {
+                question_text: "A patient with a blood pressure of 140/90 mmHg is classified as:",
+                options: ["A) Hypotension", "B) Normal", "C) Hypertension", "D) Shock"],
+                correct_answer: "C",
+                explanation_ar: "ضغط الدم 140/90 مم زئبق يُصنف على أنه ارتفاع في ضغط الدم (Hypertension)."
+            },
+            {
+                question_text: "A nurse is caring for a patient who is postoperative. All of the following are nursing responsibilities except:",
+                options: ["A) Monitoring vital signs", "B) Encouraging early ambulation", "C) Preventing infection", "D) Limiting fluid intake to prevent edema"],
+                correct_answer: "D",
+                explanation_ar: "لا يُعتبر تقييد تناول السوائل لمنع الوذمة مسؤولية تمريضية أساسية بعد العملية الجراحية، حيث يجب تقييم حالة المريض الفردية. أما مراقبة العلامات الحيوية، وتشجيع الحركة المبكرة، ومنع العدوى فهي مسؤوليات أساسية."
+            },
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionArea = document.getElementById('question-area');
+        const feedbackArea = document.getElementById('feedback-area');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const finishedScreen = document.getElementById('finished-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const scoreText = document.getElementById('score-text');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function loadQuestion() {
+            if (currentQuestionIndex < questions.length) {
+                const q = questions[currentQuestionIndex];
+                questionArea.innerHTML = `
+                    <p class="text-xl font-semibold mb-4 text-gray-700">السؤال ${currentQuestionIndex + 1} من ${questions.length}:</p>
+                    <div class="bg-gray-100 p-6 rounded-lg text-gray-800 font-medium text-lg mb-6">${q.question_text}</div>
+                    <div id="options-container" class="space-y-4">
+                        ${q.options.map((option, index) => `
+                            <div class="option p-4 rounded-lg flex items-center shadow-sm">
+                                <input type="radio" id="option${index}" name="answer" value="${String.fromCharCode(65 + index)}" class="ml-3 h-5 w-5 text-blue-600">
+                                <label for="option${index}" class="text-lg text-gray-700 w-full">${option}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                feedbackArea.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+            } else {
+                showFinishedScreen();
+            }
+        }
+
+        function checkAnswer() {
+            const selectedOption = document.querySelector('input[name="answer"]:checked');
+            if (!selectedOption) {
+                alert('الرجاء اختيار إجابة.');
+                return;
+            }
+
+            const userAnswer = selectedOption.value;
+            const q = questions[currentQuestionIndex];
+            const optionsContainer = document.getElementById('options-container');
+
+            // Disable all options
+            optionsContainer.classList.add('disabled-options');
+            document.querySelectorAll('input[name="answer"]').forEach(radio => radio.disabled = true);
+
+            // Highlight the correct and incorrect answers
+            document.querySelectorAll('.option').forEach(optionDiv => {
+                const label = optionDiv.querySelector('label');
+                const optionValue = label.textContent.split(')')[0];
+                if (optionValue.trim() === q.correct_answer) {
+                    optionDiv.classList.add('correct');
+                } else if (optionValue.trim() === userAnswer) {
+                    optionDiv.classList.add('incorrect');
+                }
+            });
+
+            // Update score
+            if (userAnswer === q.correct_answer) {
+                score++;
+            }
+
+            // Show feedback area
+            feedbackArea.innerHTML = `
+                <div class="p-6 rounded-xl bg-gray-100 border-r-4 border-gray-400">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">الإجابة الصحيحة: ${q.correct_answer}</h3>
+                    <p class="text-lg text-gray-700 leading-relaxed">${q.explanation_ar}</p>
+                </div>
+            `;
+            feedbackArea.classList.remove('hidden');
+
+            // Show next button and hide submit button
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function showFinishedScreen() {
+            quizContainer.classList.add('hidden');
+            finishedScreen.classList.remove('hidden');
+            scoreText.textContent = `لقد أجبت على ${score} سؤال من أصل ${questions.length} بشكل صحيح.`;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            finishedScreen.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        submitBtn.addEventListener('click', checkAnswer);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Initial load
+        window.onload = loadQuestion;
+
+    </script>
+</body>
+</html>
